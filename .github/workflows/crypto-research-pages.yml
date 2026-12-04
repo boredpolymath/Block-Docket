@@ -1,0 +1,63 @@
+name: Crypto Research Pages
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 */6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crypto-research-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ vars.CRYPTO_RESEARCH_PAGES == 'enabled' && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Stage the standalone dashboard
+        run: |
+          mkdir -p site
+          cp 'outputs/Crypto Research Dashboard.html' site/index.html
+          cp -R outputs/block-docket-icons site/
+          cp outputs/block-docket.webmanifest THIRD_PARTY_NOTICES.md site/
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: Refresh the public launchpad catalog
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+          ICO_PUBLIC_SOURCES: ${{ vars.ICO_PUBLIC_SOURCES }}
+        run: |
+          args=()
+          if [[ -n "$PAGES_URL" ]]; then
+            args+=(--prior-url "${PAGES_URL%/}/ico-catalog.json")
+          fi
+          read -r -a providers <<< "$ICO_PUBLIC_SOURCES"
+          for provider in "${providers[@]}"; do
+            args+=(--permit-public-source "$provider")
+          done
+          python3 scripts/refresh-ico-catalog.py site/ico-catalog.json "${args[@]}"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

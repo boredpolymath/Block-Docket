@@ -1,0 +1,2549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#063322">
+<title>Value Investing Dashboard</title>
+<style>
+:root{--green:#063322;--dark:#102a20;--text:#525e56;--muted:#59665e;--line:#dce4dd;--wash:#f5f8f3;--white:#fff;--error:#9f2930;--shadow:0 3px 8px #0000000f}
+*{box-sizing:border-box}
+body{margin:0;background:#fafbf9;color:var(--dark);font:16px/1.45 "Helvetica Neue",Arial,sans-serif}
+h1,h2,h3,p{margin:0} h1,h2,h3{color:var(--green);font-weight:500;letter-spacing:-.035em}
+h1{font-size:clamp(34px,5vw,55px);font-weight:300;line-height:1.04}
+h2{font-size:32px;line-height:1.12} h3{font-size:23px;line-height:1.2}
+p{color:var(--text)} button,input,select,textarea{font:inherit}
+button{cursor:pointer} button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid #18704b;outline-offset:4px}
+.top{position:sticky;z-index:2;top:0;background:var(--white);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1280px;margin:auto;padding:0 40px;min-height:60px;display:flex;align-items:center;gap:40px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--green);font-weight:650;letter-spacing:-.025em;background:none;border:0;padding:0;white-space:nowrap}
+.brand-mark,.empty-icon{display:grid;place-items:center;background:var(--green);color:#d4edd1;border-radius:5px;width:28px;height:28px}
+.bars{display:flex;align-items:end;gap:3px;height:13px}
+.bars i{display:block;width:3px;background:currentColor;height:6px}.bars i:nth-child(2){height:9px}.bars i:nth-child(3){height:13px}
+.site-nav,.tabs{display:flex;align-items:stretch;gap:24px}
+.nav-btn,.tab-btn{border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);padding:0 3px;min-height:59px;font-size:14px;font-weight:550;white-space:nowrap}
+.nav-link{display:inline-flex;align-items:center;text-decoration:none}
+.nav-link:hover{color:var(--green)}
+.nav-btn[aria-current],.tab-btn[aria-pressed="true"]{border-bottom-color:var(--green);color:var(--green)}
+.local{display:flex;align-items:center;gap:8px;margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:#418153}.dot.offline{background:#896318}
+main{max-width:1280px;margin:auto;padding:40px 40px 56px}
+.hero{overflow:hidden;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,29%);background:var(--green);color:white;min-height:238px}
+.hero:after{position:absolute;inset:0 0 0 auto;width:55%;content:"";pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 43px,#d9f5cf19 43px 44px),repeating-linear-gradient(0deg,transparent 0 43px,#d9f5cf19 43px 44px);mask-image:linear-gradient(90deg,transparent,#000)}
+.hero-copy,.hero-status{position:relative;z-index:1}
+.hero-copy{align-self:center;padding:40px}
+.hero h1{color:#fff;max-width:670px}
+.hero p{margin-top:16px;color:#d1e4d5;max-width:430px}
+.hero-status{align-self:end;margin:0 40px 40px 0;padding:16px 20px;background:#123e2c;border:1px solid #3a654f}
+.hero-number{font-size:38px;font-weight:300;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.hero-label{display:block;font-size:13px;color:#d1e4d5;margin-top:6px}
+.section{margin-top:40px}.section-head,.page-head,.toolbar,.footer,.record-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.section-head{margin-bottom:16px}
+.page-head{align-items:flex-end;margin:16px 0 24px}
+.page-head p,.section-head p{margin-top:8px}
+.btn{border:1px solid #bac9bf;border-radius:40px;background:white;color:var(--green);padding:9px 16px;min-height:40px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.3}
+.btn:hover{background:#edf4eb}.primary{background:var(--green);border-color:var(--green);color:white}
+.primary:hover{background:#174c35}.danger{color:var(--error);border-color:#d9a6a6}.danger:hover{background:#fdf1f0}
+.btn:focus-visible,.nav-btn:focus-visible,.tab-btn:focus-visible{outline-offset:2px}
+.text-btn{border:0;background:none;color:var(--green);padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+.panel{background:white;border:1px solid var(--line);box-shadow:var(--shadow)}
+.empty{display:grid;justify-items:center;text-align:center;padding:48px 20px;gap:10px}
+.empty p{max-width:400px;font-size:15px}.empty .btn{margin-top:6px}
+.empty-icon{width:42px;height:42px;background:#e9f2e6;color:var(--green);margin-bottom:4px}
+.toolbar{padding:16px 20px;border-bottom:1px solid var(--line);justify-content:start}
+.search{flex:1;min-width:min(100%,230px);max-width:360px}.filter-end{margin-left:auto}
+input,select,textarea{max-width:100%;width:100%;border:1px solid #aebfb3;border-radius:5px;padding:9px 10px;min-height:42px;background:white;color:var(--dark)}
+select{width:auto}.toolbar label{display:flex;align-items:center;gap:8px;font-size:14px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;font-variant-numeric:tabular-nums}
+th{background:var(--wash);color:#485a4e;font-weight:600;font-size:12px}
+th,td{padding:13px 16px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+tbody tr:last-child td{border-bottom:0} tbody tr:hover{background:#fafcf9}
+.row-link{border:0;background:none;color:var(--green);font-weight:650;text-align:left;padding:4px 0;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.sub,.hint{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.badge{display:inline-block;background:#ebf3e8;padding:3px 8px;border-radius:4px;color:#31563b;font-size:12px}
+.badge.missing{background:#f2f0e9;color:#67572f}
+.footer{border-top:1px solid var(--line);padding-top:14px;margin-top:32px;color:var(--muted);font-size:13px}
+.tabs{border-bottom:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap;gap:18px}
+.tab-btn{min-height:44px}
+.detail-panel{padding:24px}.detail-panel h2{margin-bottom:12px}
+.detail-panel p+p{margin-top:8px}.detail-panel .section-head h2{margin-bottom:0}
+.record{padding:20px}.record+.record{border-top:1px solid var(--line)}
+.metrics,.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 0}
+.metrics>div{background:var(--wash);padding:12px;overflow-wrap:anywhere}
+.facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin:14px 0 0}
+dt{font-size:13px;color:var(--muted)}dd{margin:4px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metrics dd{font-size:21px;color:var(--green)}.notes dd{white-space:pre-wrap}
+.notes>div{padding:12px 0;border-bottom:1px solid var(--line)}
+.stack{display:grid;gap:16px}.group{display:grid;gap:5px;align-content:start}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{color:var(--green);font-weight:550}
+textarea{min-height:85px;resize:vertical}
+.field-error,.form-error{color:var(--error);font-size:13px}.field-error:empty,.form-error:empty{display:none}
+[aria-invalid="true"]{border-color:var(--error)}
+.notice{padding:12px 16px;background:#fcf4ed;border:1px solid #edd2c1;color:#78372a;margin-bottom:16px}
+.notice[hidden]{display:none}
+dialog{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);color:var(--dark);background:white;border:1px solid var(--line);padding:24px;box-shadow:0 20px 64px #09241736}
+dialog::backdrop{background:#10291e80}
+.dialog-title{display:flex;align-items:start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.close{border:0;background:none;color:var(--green);font-size:23px;line-height:1;padding:5px}
+.dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;z-index:4;right:20px;bottom:20px;max-width:calc(100% - 40px);background:var(--green);color:white;box-shadow:var(--shadow);padding:12px 16px}
+.toast:empty{display:none}
+@media(max-width:850px){.top-inner{gap:24px;padding:0 20px} main{padding:24px 20px 40px} th,td{padding:12px 10px}}
+@media(max-width:670px){.hero{grid-template-columns:1fr}.hero-copy{padding:28px 20px 16px}.hero-status{margin:0 20px 24px;justify-self:start;min-width:145px}.hero-number{font-size:27px}.hero:after{width:75%}.filter-end{margin-left:0}.responsive-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.responsive-table tbody,.responsive-table tr,.responsive-table td{display:block}.responsive-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;border-bottom:1px solid var(--line)}.responsive-table tr:last-child{border-bottom:none}.responsive-table td{padding:0;border:0}.responsive-table td:first-child{grid-column:1/-1}.responsive-table td:not(:first-child):before{content:attr(data-label);display:block;font-size:12px;color:var(--muted);margin-bottom:3px}.detail-panel{padding:16px}}
+@media(max-width:470px){.top-inner{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:10px 16px 0}.site-nav{grid-row:2;grid-column:1/-1}.nav-btn{min-height:42px}.local{font-size:12px}.brand{white-space:normal;text-align:left}.metrics,.form-grid{grid-template-columns:1fr}main{padding-left:16px;padding-right:16px}.record,.toolbar{padding:14px}.tab-btn{white-space:normal}dialog{padding:16px}.page-head{align-items:start}.search{max-width:none}}
+
+.section-empty{padding:20px}
+.review-list,.import-preview-list{list-style:none;margin:0;padding:0}
+.review-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.review-list li:last-child{border:0}
+.review-list time{font-size:14px;color:var(--muted)}
+.review-list .row-link,.record h3,.page-head h1{overflow-wrap:anywhere}
+.preserve{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+.compact-field{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.trend-panel{margin-bottom:20px}
+.trend-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.trend-group{margin:0;background:var(--wash);padding:14px}
+.trend-group figcaption{font-size:13px;font-weight:600}
+.trend-group ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.trend-group li{display:grid;align-items:center;grid-template-columns:3em minmax(20px,1fr) minmax(70px,auto);gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.trend-group li>span:last-child{text-align:right}
+.trend-track{position:relative;height:14px;background:#e4ece3}
+.trend-track:after{content:"";position:absolute;left:50%;width:1px;height:100%;background:#769383}
+.trend-bar{background:#286248;height:100%;position:absolute;left:50%}
+.trend-bar.negative{background:#916136;left:auto;right:50%}
+.compact-table{margin-top:16px}
+.compare-picker{min-inline-size:0;margin:0}.compare-picker legend{padding:0 6px;font-weight:600;color:var(--green)}
+.compare-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.compare-options label{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}
+.compare-options input{accent-color:var(--green);width:18px;height:18px;min-height:0;flex:none}
+.comparison-note{margin:0 0 12px}
+.import-mapping select,.import-strategy select{width:100%}
+.import-strategy{margin:14px 0}
+.import-preview-list{max-height:175px;overflow:auto;border:1px solid var(--line)}
+.import-preview-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;border-bottom:1px solid var(--line);padding:8px;font-size:13px;overflow-wrap:anywhere}
+.import-preview-list li:last-child{border-bottom:0}
+.import-summary{margin:0 0 8px;font-size:14px;font-weight:600}
+input[type="file"]{padding:7px;font-size:14px}
+@media(max-width:470px){.review-list li{grid-template-columns:1fr auto;gap:4px 10px;padding:12px}.review-list li .row-link{grid-column:1/-1}.trend-group{padding:10px}.trend-group li{gap:5px}.site-nav{gap:7px;justify-content:space-between}.site-nav .nav-btn{font-size:13px;padding-inline:2px}.tabs{gap:8px}.page-head .record-actions{justify-content:flex-start;gap:8px}.page-head .record-actions .btn{padding-inline:11px}}
+
+[hidden]{display:none!important}
+.required-group{min-inline-size:0;margin:0;padding:12px;border:1px solid var(--line)}
+.required-group legend{padding:0 5px;color:var(--green);font-weight:600}
+.required-group .hint{margin:0}
+.source-excerpt{margin:12px 0 0;padding:0 0 0 12px;border-left:2px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.linked-sources{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.linked-sources summary,.review-log summary{cursor:pointer;color:var(--green);font-weight:600}
+.linked-sources .panel{margin-top:10px;box-shadow:none}
+.checkpoint-notes>div:last-child{border-bottom:0}
+.review-log{margin-top:8px}
+.review-log li{margin-bottom:8px}
+.sensitivity-scroll{position:relative;overflow-x:auto;margin-top:16px}
+.sensitivity-table{min-width:565px}
+.sensitivity-table caption{text-align:left;font-weight:600;margin-bottom:8px}
+.sensitivity-table td,.sensitivity-table th{border:1px solid var(--line)}
+.sensitivity-table .base-case{background:#dfefdd;color:var(--green);font-weight:700}
+.brief-tools label{min-width:min(100%,200px);flex:1}
+.brief-tools select{max-width:min(100%,390px)}
+.research-brief h2,.brief-piece h4{overflow-wrap:anywhere}
+.research-brief>section{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.research-brief>section>h3{margin-bottom:10px}
+.brief-piece{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.brief-piece h4{margin:0 0 6px}
+@media print{
+  @page{margin:17mm}
+  body{background:white;font-size:10.5pt}
+  body:has(.research-brief) .top,body:has(.research-brief) .footer,body:has(.research-brief) #storage-notice,
+  body:has(.research-brief) #toast,#screen:has(.research-brief)>:not(.research-brief){display:none!important}
+  body:has(.research-brief) main{padding:0;max-width:none}
+  .research-brief{padding:0;border:0;box-shadow:none}
+  .research-brief .panel{box-shadow:none}
+  .research-brief h2{font-size:21pt}
+  .research-brief h3{font-size:14pt;break-after:avoid}
+  .research-brief .metrics{break-inside:avoid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .research-brief .metrics dd{font-size:12pt}
+  .research-brief .record{padding:12px;break-inside:avoid}
+  .research-brief .notes>div,.research-brief .facts>div{break-inside:avoid}
+}
+
+.review-sections{margin-top:16px}
+.review-disclosure>summary,.form-disclosure>summary{cursor:pointer;color:var(--green);font-weight:600;padding:12px 16px;overflow-wrap:anywhere}
+.review-disclosure[open]>summary,.form-disclosure[open]>summary{border-bottom:1px solid var(--line)}
+.disclosure-content{padding:16px}
+.disclosure-content h4,.brief-compare-grid h4{margin:0 0 6px;color:var(--green)}
+.form-disclosure{border:1px solid var(--line)}
+.form-disclosure .form-grid{padding:12px}
+.form-disclosure .hint{margin:0 12px 12px}
+.check-list{margin:8px 0;padding-left:20px;color:var(--text)}
+.check-list li+li{margin-top:6px}
+.review-listing>article{padding:14px 0;border-top:1px solid var(--line)}
+.review-listing>article:first-child{border-top:0;padding-top:4px}
+.review-listing>article:last-child{padding-bottom:0}
+.review-listing h3,.brief-baseline p,.brief-compare-grid p{overflow-wrap:anywhere}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.brief-baseline{margin-top:20px}
+.brief-baseline h3{font-size:19px}
+.brief-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:12px}
+.allocation-change,.cross-models{margin-top:10px}
+.table-clamp{max-width:100%;overflow-x:auto}
+.debt-totals th,.debt-totals td{overflow-wrap:anywhere}
+#annual-checks .check-list{padding:0 12px 0 30px}
+.valuation-cross-checks{margin-top:16px}
+@media(max-width:670px){.review-table th[scope="row"]{grid-column:1/-1;background:none;padding:0;border:0}.review-table td:last-child{grid-column:1/-1}.brief-compare-grid{grid-template-columns:1fr}}
+
+.example-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:12px 16px;margin-bottom:20px;background:var(--wash);border:1px solid #b6c8b8}
+.example-banner strong{color:var(--green)}
+.example-banner p{font-size:14px}
+.example-brief-note{margin:6px 0;color:var(--green);font-size:14px}
+@media print{#example-banner{display:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <button class="brand" type="button" data-action="watchlist" aria-label="Value Investing home"><span class="brand-mark" aria-hidden="true"><span class="bars"><i></i><i></i><i></i></span></span>Value Investing</button>
+    <nav class="site-nav" aria-label="Main navigation">
+      <button id="nav-watchlist" class="nav-btn" type="button" data-action="watchlist">Watchlist</button>
+      <button id="nav-compare" class="nav-btn" type="button" data-action="compare">Compare</button>
+      <button id="nav-settings" class="nav-btn" type="button" data-action="settings">Settings &amp; data</button>
+      <a class="nav-btn nav-link" href="Value%20Investing%20Help.html">Help</a>
+    </nav>
+    <div class="local" id="connectivity" role="status"></div>
+  </div>
+</header>
+<main id="main">
+  <section id="example-banner" class="example-banner" aria-label="Fictional example" hidden></section>
+  <div class="notice" id="storage-notice" role="alert" hidden></div>
+  <div id="screen" aria-busy="true"><p>Opening your workspace…</p></div>
+  <footer class="footer"><span>Research stays in this browser profile.</span><span>Figures and estimates are entered by you.</span></footer>
+</main>
+<dialog id="editor" aria-labelledby="editor-title"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+
+const storageKey = "value-investing-dashboard:v1";
+const screen = document.getElementById("screen");
+const editor = document.getElementById("editor");
+const storageNotice = document.getElementById("storage-notice");
+const toast = document.getElementById("toast");
+const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 4 });
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" });
+const cashFlowFields = [
+  ["cashFlow", "Operating cash flow"], ["capex", "Capital expenditure"], ["shares", "Diluted share count"]
+];
+const financialFields = [
+  ["income", "Net income"], ["equity", "Shareholders’ equity"],
+  ["liabilities", "Total liabilities"], ["sales", "Net sales"], ["market", "Market price"],
+  ...cashFlowFields, ["cashBalance", "Cash and cash equivalents at year end"]
+];
+const noteFields = [
+  ["overview", "Business overview"], ["competence", "Familiarity with the business"],
+  ["advantage", "Competitive-advantage evidence"], ["thesis", "Investment thesis"]
+];
+
+let companies = [];
+let exampleSession = null;
+let savedSnapshot = null;
+let readable = true;
+let selected = null;
+let view = "watchlist";
+let tab = "financials";
+let query = "";
+let sort = "name";
+let scope = "active";
+let formSpec = null;
+let toastTimer;
+let editorOpener = null;
+
+function escape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function notify(message) {
+  clearTimeout(toastTimer);
+  toast.textContent = message;
+  toastTimer = setTimeout(() => { toast.textContent = ""; }, 4200);
+}
+
+function storageMessage(message) {
+  storageNotice.textContent = message;
+  storageNotice.hidden = !message;
+}
+
+function readStorage() {
+  try {
+    const snapshot = localStorage.getItem(storageKey);
+    const data = snapshot === null ? { version: 1, companies: [] } : JSON.parse(snapshot);
+    if (data.version !== 1 || !Array.isArray(data.companies)) {
+      throw new Error("Unrecognized data format");
+    }
+    companies = data.companies;
+    savedSnapshot = snapshot;
+    readable = true;
+    storageMessage("");
+  } catch {
+    readable = false;
+    storageMessage("The dashboard couldn’t read local storage. Check your browser’s file storage settings and reopen this file before editing.");
+  }
+}
+
+function persist(next) {
+  if (exampleSession) {
+    companies = next;
+    return;
+  }
+  const failure = "Your changes weren’t saved. Check browser storage and try again. Your entries are still in this form.";
+  if (!readable) throw new Error(failure);
+  try {
+    if (localStorage.getItem(storageKey) !== savedSnapshot) {
+      throw new Error("changed");
+    }
+    const snapshot = next.length ? JSON.stringify({ version: 1, companies: next }) : null;
+    if (snapshot === null) localStorage.removeItem(storageKey);
+    else localStorage.setItem(storageKey, snapshot);
+    savedSnapshot = snapshot;
+    companies = next;
+    storageMessage("");
+  } catch (error) {
+    if (error.message === "changed") {
+      throw new Error("Another tab changed the saved workspace. Copy any unsaved entries, then reopen the dashboard to load the latest data.");
+    }
+    throw new Error(failure);
+  }
+}
+
+function replaceCompany(company, updates) {
+  const next = { ...company, ...updates, updatedAt: new Date().toISOString() };
+  persist(companies.map(item => item.id === company.id ? next : item));
+}
+
+function id() {
+  return typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : Array.from(crypto.getRandomValues(new Uint32Array(4)), word => word.toString(16).padStart(8, "0")).join("-");
+}
+
+function displayNumber(value) {
+  if (!Number.isFinite(value)) return "—";
+  if (value !== 0 && (Math.abs(value) < .0001 || Math.abs(value) >= 1e12)) return value.toExponential(3);
+  return numberFormat.format(value);
+}
+
+function formatDate(date) {
+  return date ? dateFormat.format(new Date(date + "T00:00:00Z")) : "—";
+}
+
+function latest(company) {
+  return company.records.reduce((newest, row) => !newest || row.year > newest.year ? row : newest, null);
+}
+
+function ratio(numerator, denominator, numeratorLabel, denominatorLabel, percent = false) {
+  const unit = percent ? "%" : "×";
+  if (denominator === 0) return { reason: denominatorLabel + " is zero." };
+  if (!Number.isFinite(denominator)) return { reason: "Enter valid " + denominatorLabel.toLowerCase() + "." };
+  if (!Number.isFinite(numerator)) return { reason: "Enter valid " + numeratorLabel.toLowerCase() + "." };
+  const value = numerator / denominator * (percent ? 100 : 1);
+  if (!Number.isFinite(value)) return { reason: "The result is outside the supported range." };
+  return { value, unit };
+}
+
+function ratios(row = {}) {
+  return [
+    ["ROE", ratio(row.income, row.equity, "Net income", "Shareholders’ equity", true)],
+    ["Debt-to-equity", ratio(row.liabilities, row.equity, "Total liabilities", "Shareholders’ equity")],
+    ["Net profit margin", ratio(row.income, row.sales, "Net income", "Net sales", true)]
+  ];
+}
+
+function valuation(profile) {
+  const { estimate, price } = profile;
+  const difference = Number.isFinite(estimate) && Number.isFinite(price) ? estimate - price : null;
+  return {
+    difference,
+    percent: ratio(difference, price, "estimated value and market price", "Market price", true)
+  };
+}
+
+function ratioValue(result, compact = false) {
+  if (result.reason) {
+    return compact
+      ? '<span title="' + escape(result.reason) + '">—<span class="sr-only"> Unavailable. ' + escape(result.reason) + '</span></span>'
+      : 'Unavailable<span class="hint">' + escape(result.reason) + '</span>';
+  }
+  return displayNumber(result.value) + result.unit;
+}
+
+function metricList(items) {
+  return '<dl class="metrics">' + items.map(([label, content]) =>
+    '<div><dt>' + escape(label) + '</dt><dd>' + content + '</dd></div>').join("") + '</dl>';
+}
+
+function button(action, label, style = "", value = "") {
+  return '<button type="button" class="btn ' + style + '" data-action="' + action + '" data-value="' + escape(value) + '">' + escape(label) + '</button>';
+}
+
+function renderConnectivity() {
+  const online = navigator.onLine;
+  const status = exampleSession ? (online ? "Example workspace" : "Offline · example")
+    : online ? "Local workspace" : "Offline · on device";
+  document.getElementById("connectivity").innerHTML =
+    '<span class="dot' + (online ? '' : ' offline') + '" aria-hidden="true"></span><span>' + status + '</span>';
+  const detail = document.getElementById("connection-detail");
+  if (detail) detail.textContent = online ? "Browser connectivity: online." : "Browser connectivity: offline.";
+}
+
+function render() {
+  renderExampleBanner();
+  const company = companies.find(item => item.id === selected);
+  if (view === "company" && !company) view = "watchlist";
+  const activeNav = view === "company" ? "watchlist" : view;
+  for (const page of ["watchlist", "compare", "settings"]) {
+    const nav = document.getElementById("nav-" + page);
+    if (page === activeNav) nav.setAttribute("aria-current", "page");
+    else nav.removeAttribute("aria-current");
+  }
+  if (view === "watchlist") renderWatchlist();
+  if (view === "company") renderCompany(company);
+  if (view === "settings") renderSettings();
+  if (view === "compare") renderCompare();
+  screen.removeAttribute("aria-busy");
+  renderConnectivity();
+}
+
+function renderWatchlist() {
+  const count = companies.filter(company => !company.archived).length;
+  const list = companies.length ? `
+    <section class="panel" aria-label="Company list">
+      <div class="toolbar">
+        <div class="search"><label class="sr-only" for="query">Search companies</label><input id="query" type="search" placeholder="Search by name or ticker" value="${escape(query)}"></div>
+        <label class="filter-end">Show <select id="scope">
+          <option value="active">Active</option><option value="archived">Archived</option><option value="all">All companies</option>
+        </select></label>
+        <label>Sort by <select id="sort">
+          <option value="name">Name</option><option value="review">Review date</option><option value="difference">Valuation difference</option>
+        </select></label>
+      </div>
+      <div id="company-list"></div>
+    </section>`
+    : `<section class="panel empty" aria-labelledby="empty-title">
+      <div class="empty-icon" aria-hidden="true"><span class="bars"><i></i><i></i><i></i></span></div>
+      <h3 id="empty-title">Your watchlist is empty</h3>
+      <p>Add a company to start recording its financial history and your research.</p>
+      ${button("add-company", "Add your first company", "primary")}
+    </section>`;
+  screen.innerHTML = `
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title" tabindex="-1">Value investing dashboard</h1>
+        <p>Review company fundamentals, compare your valuation assumptions, and keep track of your investment thesis.</p>
+      </div>
+      <div class="hero-status"><span class="hero-number">${count}</span><span class="hero-label">Active ${count === 1 ? "company" : "companies"}</span></div>
+    </section>
+    <section class="section" aria-labelledby="watchlist-title">
+      <div class="section-head">
+        <h2 id="watchlist-title">Watchlist</h2>
+        ${companies.length ? button("add-company", "+ Add company", "primary") : ""}
+      </div>
+      ${list}
+    </section>
+    ${renderReviewQueue()}
+    ${renderCheckpointQueue()}`;
+  if (companies.length) {
+    document.getElementById("scope").value = scope;
+    document.getElementById("sort").value = sort;
+    renderCompanyList();
+  }
+}
+
+function renderCompanyList() {
+  const search = query.trim().toLocaleLowerCase();
+  const rows = companies.filter(company =>
+    (scope === "all" || company.archived === (scope === "archived")) &&
+    (company.name.toLocaleLowerCase().includes(search) || company.ticker.toLocaleLowerCase().includes(search))
+  );
+  rows.sort((a, b) => {
+    if (sort === "review") {
+      const compared = (a.research.review || "9999-12-31").localeCompare(b.research.review || "9999-12-31");
+      if (compared) return compared;
+    }
+    if (sort === "difference") {
+      const first = valuation(a.research).percent.value ?? -Infinity;
+      const second = valuation(b.research).percent.value ?? -Infinity;
+      if (first !== second) return second - first;
+    }
+    return a.name.localeCompare(b.name);
+  });
+  const list = document.getElementById("company-list");
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty" role="status"><h3>No companies found</h3><p>Try a different search or change the watchlist filter.</p></div>';
+    return;
+  }
+  list.innerHTML = `<table class="responsive-table" aria-label="Watchlist companies">
+    <thead><tr><th scope="col">Company</th><th scope="col">Latest financials</th><th scope="col">ROE</th><th scope="col">Debt-to-equity</th><th scope="col">Net margin</th><th scope="col">Review date</th><th scope="col">Valuation</th></tr></thead>
+    <tbody>${rows.map(company => {
+      const row = latest(company);
+      const incomplete = !row || financialFields.slice(0, 4).some(([key]) => !Number.isFinite(row[key]));
+      const computed = ratios(row || {});
+      const value = valuation(company.research);
+      const entered = Number.isFinite(company.research.estimate) || Number.isFinite(company.research.price);
+      return `<tr>
+        <td><button class="row-link" type="button" data-action="open-company" data-value="${escape(company.id)}">${escape(company.name)}</button>
+        ${company.ticker ? '<span class="sub">' + escape(company.ticker) + '</span>' : ""}
+        ${company.archived ? '<span class="badge">Archived</span>' : ""}</td>
+        <td data-label="Latest financials">${row ? row.year + " · " : ""}<span class="badge${incomplete ? " missing" : ""}">${row ? (incomplete ? "Missing figures" : "Figures entered") : "No history"}</span></td>
+        ${computed.map(([label, result]) => '<td data-label="' + label + '">' + ratioValue(result, true) + '</td>').join("")}
+        <td data-label="Review date">${formatDate(company.research.review)}</td>
+        <td data-label="Valuation">${value.percent.reason ? (entered ? "Inputs entered" : "—") : ratioValue(value.percent)}
+        ${entered ? '<span class="sub">Est. ' + displayNumber(company.research.estimate) + ' · Price ' + displayNumber(company.research.price) + '</span>' : ""}</td></tr>`;
+    }).join("")}</tbody></table>`;
+}
+
+function renderCompany(company) {
+  const tabs = [["financials", "Financial history"], ["review", "Review"], ["research", "Research"], ["evidence", "Evidence"], ["valuation", "Valuation"], ["brief", "Brief"]];
+  let content = "";
+  if (tab === "financials") {
+    const records = [...company.records].sort((a, b) => b.year - a.year);
+    content = `
+      <div class="section-head"><h2>Annual records</h2><div class="record-actions">${button("import-csv", "Import CSV")}${button("add-record", "+ Add annual record", "primary")}</div></div>
+      <p class="hint" style="margin-bottom:14px">Use the same currency and units for income, equity, liabilities, and sales within each year.</p>
+      ${renderTrends(company)}
+      ${records.length ? '<div class="panel">' + records.map(row => renderRecord(company, row)).join("") + '</div>'
+        : '<div class="panel empty"><h3>No financial history yet</h3><p>Add a year of figures to see the ratios. You can start with the figures you have.</p></div>'}`;
+  }
+  if (tab === "research") {
+    const research = company.research;
+    const hasNotes = noteFields.some(([key]) => research[key]) || research.review;
+    content = `<section class="detail-panel panel">
+      <div class="section-head"><h2>Research notes</h2>${button("edit-research", hasNotes ? "Edit research" : "Add research", "primary")}</div>
+      ${hasNotes ? '<dl class="notes">' + [...noteFields, ["review", "Review date"]].map(([key, label]) =>
+        '<div><dt>' + label + '</dt><dd>' + (key === "review" ? formatDate(research[key]) : escape(research[key]) || "—") + '</dd></div>').join("") + '</dl>'
+        : '<p>Record what the company does, what gives it an advantage, and when you want to review your thesis.</p>'}
+    </section>
+    ${renderThesisHistory(research)}
+    <section class="section" aria-labelledby="thesis-sources">
+      <div class="section-head"><h2 id="thesis-sources">Thesis evidence</h2>${button("add-source", "+ Add source")}</div>
+      ${renderSources(company, researchList(company, "sources").filter(source => !source.recordId))}
+    </section>`;
+  }
+  if (tab === "review") content = renderAnnualReview(company);
+  if (tab === "evidence") content = renderEvidence(company);
+  if (tab === "brief") content = renderBrief(company);
+  if (tab === "valuation") {
+    const { estimate, price } = company.research;
+    const result = valuation(company.research);
+    content = `<section class="detail-panel panel">
+      <div class="section-head"><h2>Valuation comparison</h2>${button("edit-valuation", "Edit valuation", "primary")}</div>
+      <p>Use the same currency and basis for both figures, such as value per share.</p>
+      <dl class="facts">
+        <div><dt>Estimated value · user-entered</dt><dd>${displayNumber(estimate)}</dd></div>
+        <div><dt>Market price · user-entered</dt><dd>${displayNumber(price)}</dd></div>
+      </dl>
+      ${metricList([
+        ["Value difference", Number.isFinite(result.difference) ? displayNumber(result.difference) : 'Unavailable<span class="hint">Enter an estimated value and market price with a calculable difference.</span>'],
+        ["Percentage difference", ratioValue(result.percent)]
+      ])}
+    </section>
+    ${renderScenarios(company)}
+    ${renderModels(company)}
+    <div class="valuation-cross-checks">${renderCrossChecks(company)}</div>`;
+  }
+  screen.innerHTML = `
+    <button class="text-btn" data-action="watchlist" type="button">← Watchlist</button>
+    <div class="page-head">
+      <div><h1 id="title" tabindex="-1">${escape(company.name)}</h1>
+      ${company.ticker || company.archived ? '<p>' + escape(company.ticker) + (company.archived ? ' <span class="badge">Archived</span>' : '') + '</p>' : ''}</div>
+      <div class="record-actions">
+        ${button("edit-company", "Edit company")}
+        ${button("archive-company", company.archived ? "Restore" : "Archive")}
+        ${button("delete-company", "Delete", "danger")}
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Company sections">
+      ${tabs.map(([key, name]) => '<button class="tab-btn" type="button" data-action="tab" data-value="' + key + '" aria-pressed="' + (tab === key) + '">' + name + '</button>').join("")}
+    </nav>
+    ${content}`;
+}
+
+function renderRecord(company, row) {
+  const sources = researchList(company, "sources").filter(source => source.recordId === row.id);
+  return `<article class="record" aria-label="${row.year} annual record">
+    <div class="record-actions"><h3>${row.year}</h3><div class="record-actions">${button("edit-record", "Edit", "", row.id)}${button("delete-record", "Remove", "danger", row.id)}</div></div>
+    <p class="sub">${escape(recordBasis(row))} for statement figures</p>
+    <dl class="facts">${financialFields.filter(([key]) => !isAdditionalAnnualField(key) || Number.isFinite(row[key]))
+      .map(([key, label]) => '<div><dt>' + label + '</dt><dd>' + displayNumber(row[key]) +
+        (row.quality?.fields[key] ? '<span class="sub">' + provenance[row.quality.fields[key]] + '</span>' : '') +
+        '</dd></div>').join("")}</dl>
+    ${metricList(ratios(row).map(([label, result]) => [label, ratioValue(result)]))}
+    ${renderCashMetrics(row)}
+    <details class="linked-sources">
+      <summary>Source references (${sources.length})</summary>
+      ${renderSources(company, sources, true, "Add a source for this record or one of its figures.")}
+      <p class="linked-sources">${button("add-source", "+ Add source", "", row.id)}</p>
+    </details>
+  </article>`;
+}
+
+function renderSettings() {
+  if (exampleSession) {
+    screen.innerHTML = `<div class="page-head"><h1 id="title" tabindex="-1">Settings &amp; data</h1></div>
+      <section class="panel detail-panel"><h2>Example workspace</h2>
+        <p>Return to your workspace to export, restore, or delete your own dashboard data.</p></section>`;
+    return;
+  }
+  screen.innerHTML = `<div class="page-head"><div><h1 id="title" tabindex="-1">Settings &amp; data</h1><p>Manage the research stored in this browser profile.</p></div></div>
+    <div class="stack">
+      <section class="panel detail-panel">
+        <div class="section-head"><h2>Try a fictional example</h2>${button("open-example", "Open fictional example", "primary")}</div>
+        <p>Explore how a made-up tool company’s sales, cash flow, and share count changed. See how those figures connect to the research notes and valuation. Your own records stay separate.</p>
+      </section>
+      <section class="panel detail-panel">
+        <h2>Local storage</h2>
+        <p>This dashboard opens directly from this HTML file and works offline. Records are saved in this browser profile. Keep using the same browser and file location to access them.</p>
+        <p id="connection-detail"></p>
+      </section>
+      <section class="panel detail-panel">
+        <div class="section-head"><h2>Back up and restore</h2><div class="record-actions">${button("import-json", "Restore JSON")}${button("export", "Export JSON", "primary")}</div></div>
+        <p>Version 1 JSON contains a ` + '<code>companies</code>' + ` array with each company’s stable ID. Annual records and the research profile are nested under ` + '<code>records</code>' + ` and ` + '<code>research</code>' + `, and include the company ID. The export also includes its format version and creation time.</p>
+        <p>Restore a backup to this browser profile and choose how to handle matching company IDs.</p>
+      </section>
+      <section class="panel detail-panel">
+        <div class="section-head"><h2>Delete workspace data</h2>${button("delete-all", "Delete all data", "danger")}</div>
+        <p>Permanently remove companies, financial history, valuation inputs, and notes from this browser profile.</p>
+      </section>
+    </div>`;
+}
+
+function renderField(field) {
+  const { key, label, type = "text", value = "", required = false } = field;
+  const errorId = "error-" + key;
+  const attrs = ' id="field-' + key + '" name="' + key + '" aria-describedby="' + errorId + '"' + (required ? ' required' : '');
+  const choices = type === "scale" ? [["", "Unspecified"], ...Object.keys(scales).map(scale =>
+    [scale, scale[0].toUpperCase() + scale.slice(1)])] : field.options;
+  const select = choices ? '<select' + attrs + '>' + choices.map(([key, text]) =>
+    '<option value="' + escape(key) + '"' + ((value ?? "") === key ? " selected" : "") +
+    '>' + escape(text) + '</option>').join("") + '</select>' : "";
+  const inputMode = ["number", "positive", "nonnegative"].includes(type) ? ' inputmode="decimal"' :
+    ["year", "forecast-years"].includes(type) ? ' inputmode="numeric"' : "";
+  const input = select || (type === "textarea"
+    ? '<textarea' + attrs + '>' + escape(value) + '</textarea>'
+    : '<input' + attrs + ' type="' + (type === "date" ? "date" : "text") + '"' +
+      inputMode + ' value="' + escape(value) + '">');
+  return '<div class="group"><label for="field-' + key + '">' + label + '</label>' + input + '<span class="field-error" id="' + errorId + '"></span></div>';
+}
+
+function openEditor(spec) {
+  formSpec = spec;
+  editorOpener = document.activeElement;
+  const fields = spec.fields ?? [];
+  const group = spec.requiredGroup;
+  const optional = spec.optionalGroup;
+  const primary = fields.filter(field => !group?.keys.includes(field.key) && !optional?.keys.includes(field.key));
+  editor.innerHTML = `<div class="dialog-title"><h2 id="editor-title">${escape(spec.title)}</h2><button class="close" type="button" data-action="cancel" aria-label="Close">×</button></div>
+    <form class="stack" novalidate>
+      ${spec.description ? '<p>' + escape(spec.description) + '</p>' : ""}
+      ${primary.length ? '<div class="' + (spec.grid ? 'form-grid' : 'stack') + '">' + primary.map(renderField).join("") + '</div>' : ""}
+      ${optional ? `<details class="form-disclosure"${optional.keys.some(key => fields.find(field => field.key === key)?.value ?? false) ? " open" : ""}>
+        <summary>${escape(optional.label)}</summary><div class="form-grid">${fields.filter(field => optional.keys.includes(field.key)).map(renderField).join("")}</div>
+        <p class="hint">${escape(optional.description)}</p></details>` : ""}
+      ${group ? `<fieldset class="required-group stack" aria-describedby="required-group-help required-group-error">
+        <legend>${escape(group.label)}</legend>
+        <p class="hint" id="required-group-help">Complete at least one of the fields below.</p>
+        ${fields.filter(field => group.keys.includes(field.key)).map(renderField).join("")}
+        <p class="form-error" id="required-group-error" role="alert"></p>
+      </fieldset>` : ""}
+      ${spec.preview ? '<div id="preview"></div>' : ""}
+      ${spec.extra || ""}
+      <p class="form-error" id="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        ${button("cancel", "Cancel")}
+        <button class="btn ${spec.danger ? "danger" : "primary"}" type="submit">${escape(spec.submit ?? "Save")}</button>
+      </div>
+    </form>`;
+  editor.showModal();
+  spec.refresh?.();
+  (fields.length ? editor.querySelector("input,textarea,select") : editor.querySelector('[data-action="cancel"].btn')).focus();
+  updatePreview();
+}
+
+function parseField(field, input) {
+  const text = input.value.trim();
+  if (input.validity.badInput) return { error: "Enter a valid " + (field.type === "date" ? "date." : "value.") };
+  if (!text) {
+    if (!field.required) return { value: null };
+    const missing = field.key === "year" ? "Enter a year." :
+      field.key === "name" && field.label === "Company name" ? "Enter a company name." : "Complete this field.";
+    return { error: missing };
+  }
+  if (field.type === "forecast-years") {
+    const years = Number(text);
+    return /^\d+$/.test(text) && Number.isInteger(years) && years >= 1 && years <= 30
+      ? { value: years } : { error: "Enter a whole number from 1 to 30." };
+  }
+  if (field.type === "choice" && !field.options.some(([key]) => key === text)) {
+    return { error: "Choose a listed option." };
+  }
+  if (field.type === "year") {
+    return /^\d{4}$/.test(text) && Number(text) > 0 ? { value: Number(text) } : { error: "Enter a four-digit year." };
+  }
+  if (["number", "positive", "nonnegative"].includes(field.type)) {
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text) || !Number.isFinite(Number(text))) {
+      return { error: "Enter a number, such as 120.50, without commas or currency symbols." };
+    }
+    const value = Number(text);
+    if (field.type === "positive" && value <= 0) return { error: "Enter a value greater than zero." };
+    if (field.type === "nonnegative" && value < 0) return { error: "Enter zero or a positive value." };
+    return { value };
+  }
+  if (field.type === "date" && !validISODate(text)) return { error: "Enter a valid date with a four-digit year." };
+  if (field.type === "currency") {
+    const currency = text.toUpperCase();
+    return validCurrency(currency) ? { value: currency } : { error: "Enter a three-letter currency code, such as USD." };
+  }
+  if (["scale", "shareScale"].includes(field.type) && !validScale(text)) {
+    return { error: "Use units, thousands, millions, or billions." };
+  }
+  return { value: text };
+}
+
+function updatePreview() {
+  if (!formSpec?.preview) return;
+  const values = Object.fromEntries(formSpec.fields.map(field =>
+    [field.key, parseField(field, document.getElementById("field-" + field.key)).value]
+  ));
+  const preview = document.getElementById("preview");
+  const checksOpen = preview.querySelector("details")?.open;
+  const checks = formSpec.previewChecks?.(values) ?? [];
+  preview.innerHTML = metricList(ratios(values).map(([label, result]) => [label, ratioValue(result)])) +
+    (checks.length ? '<details class="form-disclosure" id="annual-checks"' + (checksOpen ? " open" : "") +
+      '><summary>Check before saving · ' + checks.length + '</summary><ul class="check-list">' +
+      checks.map(check => '<li>' + escape(check) + '</li>').join("") + '</ul></details>' : "");
+}
+
+function clearFieldError(event) {
+  const input = event.target;
+  if (formSpec?.requiredGroup?.keys.includes(input.name) && input.value.trim()) {
+    document.getElementById("required-group-error").textContent = "";
+  }
+  if (input.name && input.hasAttribute("aria-invalid")) {
+    input.removeAttribute("aria-invalid");
+    document.getElementById("error-" + input.name).textContent = "";
+  }
+  updatePreview();
+}
+
+function submitEditor(event) {
+  event.preventDefault();
+  const spec = formSpec;
+  const values = {};
+  let firstInvalid = null;
+  const errorOutput = document.getElementById("form-error");
+  errorOutput.textContent = "";
+  for (const field of spec.fields ?? []) {
+    const input = document.getElementById("field-" + field.key);
+    const result = parseField(field, input);
+    const error = result.error || spec.validate?.(field, result.value) || "";
+    document.getElementById("error-" + field.key).textContent = error;
+    if (error) {
+      const disclosure = input.closest("details");
+      if (disclosure) disclosure.open = true;
+      input.setAttribute("aria-invalid", "true");
+      firstInvalid ??= input;
+    } else {
+      input.removeAttribute("aria-invalid");
+      values[field.key] = result.value;
+    }
+  }
+  if (firstInvalid) {
+    errorOutput.textContent = "Check the highlighted field and try again.";
+    firstInvalid.focus();
+    return;
+  }
+  const group = spec.requiredGroup;
+  if (group && !group.keys.some(key => values[key])) {
+    document.getElementById("required-group-error").textContent = group.error;
+    document.getElementById("field-" + group.keys[0]).focus();
+    return;
+  }
+  try {
+    spec.save(values);
+  } catch (error) {
+    errorOutput.textContent = error.message;
+    return;
+  }
+  editor.close();
+  render();
+  document.getElementById("title")?.focus({ preventScroll: true });
+  notify(spec.success || (exampleSession ? "Saved for this example session." : "Saved on this device."));
+}
+
+function companyEditor(company) {
+  openEditor({
+    title: company ? "Edit company" : "Add company",
+    fields: [
+      { key: "name", label: "Company name", required: true, value: company?.name },
+      { key: "ticker", label: "Ticker or identifier (optional)", value: company?.ticker }
+    ],
+    save: ({ name, ticker }) => {
+      if (company) return replaceCompany(company, { name, ticker: ticker || "" });
+      const time = new Date().toISOString();
+      const companyId = id();
+      persist([...companies, {
+        id: companyId, name, ticker: ticker || "", archived: false, createdAt: time, updatedAt: time,
+        records: [], research: { id: id(), companyId, updatedAt: time }
+      }]);
+      query = "";
+      scope = "active";
+      go("company", companyId, false);
+    }
+  });
+}
+
+function annualEditor(company, record) {
+  openEditor({
+    title: record ? "Edit annual record" : "Add annual record",
+    grid: true,
+    preview: true,
+    description: "Use the currency and units shown in the company’s report. Leave unknown figures blank.",
+    optionalGroup: {
+      label: "Cash, cash flow, and shares (optional)",
+      keys: [...cashFlowFields.map(([key]) => key), "cashBalance", "shareScale"],
+      description: "Enter capital spending as a positive amount. Set the share-count units separately if you enter diluted shares."
+    },
+    previewChecks: values => values.year
+      ? inspectRecord(company.records.filter(row => row.id !== record?.id), values) : [],
+    fields: [
+      { key: "year", label: "Fiscal year", type: "year", required: true, value: record ? String(record.year).padStart(4, "0") : "" },
+      { key: "currency", label: "Currency code (optional)", type: "currency", value: record?.currency },
+      { key: "scale", label: "Statement units (optional)", type: "scale", value: record?.scale },
+      ...financialFields.map(([key, label]) => ({
+        key, label: key === "market" ? label + " (optional)" : label, type: annualValueType(key), value: record?.[key] ?? ""
+      })),
+      { key: "shareScale", label: "Share-count units (optional)", type: "scale", value: record?.shareScale }
+    ],
+    validate: (field, value) => field.key === "year" && company.records.some(row => row.year === value && row.id !== record?.id)
+      ? "A record already exists for this fiscal year. Edit that record or enter another year." : "",
+    save: values => {
+      const next = preserveProvenance(record, {
+        ...record, ...values, id: record?.id ?? id(), companyId: company.id, updatedAt: new Date().toISOString()
+      });
+      const records = record ? company.records.map(row => row.id === record.id ? next : row) : [...company.records, next];
+      const sources = company.research.sources;
+      const research = record && next.year !== record.year && sources
+        ? { ...company.research, sources: sources.map(source =>
+          source.recordId === record.id ? { ...source, year: next.year } : source) }
+        : company.research;
+      replaceCompany(company, { records, research });
+    }
+  });
+}
+
+function researchEditor(company) {
+  openEditor({
+    title: "Edit research",
+    fields: [
+      ...noteFields.map(([key, label]) => ({ key, label, type: "textarea", value: company.research[key] })),
+      { key: "review", label: "Review date", type: "date", value: company.research.review }
+    ],
+    save: values => saveResearch(company, values)
+  });
+}
+
+function valueEditor(company) {
+  openEditor({
+    title: "Edit valuation",
+    description: "Enter comparable figures in the same currency, such as estimated value and market price per share.",
+    fields: [
+      { key: "estimate", label: "Estimated value", type: "number", value: company.research.estimate },
+      { key: "price", label: "Market price (optional)", type: "number", value: company.research.price }
+    ],
+    save: values => replaceCompany(company, { research: { ...company.research, ...values, updatedAt: new Date().toISOString() } })
+  });
+}
+
+function exportData() {
+  if (!readable) {
+    notify("Local storage must be readable before you can export.");
+    return;
+  }
+  const data = { version: 1, exportedAt: new Date().toISOString(), companies };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "value-investing-" + data.exportedAt.slice(0, 10) + ".json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  notify("JSON backup prepared.");
+}
+
+function go(page, companyId = null, refresh = true) {
+  view = page;
+  selected = companyId;
+  selectedBrief = null;
+  reviewYear = null;
+  allocationYear = null;
+  reviewStates.clear();
+  tab = "financials";
+  if (refresh) {
+    render();
+    window.scrollTo(0, 0);
+    document.getElementById("title")?.focus({ preventScroll: true });
+  }
+}
+
+function handleAction(event) {
+  const control = event.target.closest("[data-action]");
+  if (!control) return;
+  const { action, value } = control.dataset;
+  const company = companies.find(item => item.id === selected);
+  const record = company?.records.find(row => row.id === value);
+  switch (action) {
+    case "watchlist": case "settings": case "compare": go(action); break;
+    case "open-company": go("company", value); break;
+    case "open-example": openExample(); break;
+    case "leave-example": leaveExample(); break;
+    case "open-research": case "open-evidence":
+      go("company", value, false);
+      tab = action === "open-research" ? "research" : "evidence";
+      render();
+      window.scrollTo(0, 0);
+      document.getElementById("title")?.focus({ preventScroll: true });
+      break;
+    case "tab":
+      tab = value;
+      render();
+      screen.querySelector('.tab-btn[aria-pressed="true"]').focus();
+      break;
+    case "add-company": companyEditor(); break;
+    case "edit-company": companyEditor(company); break;
+    case "add-record": annualEditor(company); break;
+    case "edit-record": annualEditor(company, record); break;
+    case "edit-research": researchEditor(company); break;
+    case "edit-valuation": valueEditor(company); break;
+    case "open-saved-brief":
+      selectedBrief = value;
+      tab = "brief";
+      render();
+      screen.querySelector('.tab-btn[aria-pressed="true"]').focus();
+      break;
+    case "mark-quality": qualityEditor(company, record); break;
+    case "edit-allocation": allocationEditor(company, record); break;
+    case "add-debt": debtEditor(company); break;
+    case "edit-debt": debtEditor(company, findResearchItem(company, "debt", value)); break;
+    case "delete-debt": removeResearchItem(company, "debt", value, "Remove debt maturity?", "This amount will be removed from the debt schedule."); break;
+    case "add-decision": decisionEditor(company); break;
+    case "edit-decision": decisionEditor(company, findResearchItem(company, "decisions", value)); break;
+    case "delete-decision": removeResearchItem(company, "decisions", value, "Remove journal entry?", "This dated decision will be removed from the journal."); break;
+    case "add-cross-check": crossCheckEditor(company); break;
+    case "edit-cross-check": crossCheckEditor(company, findResearchItem(company, "checks", value)); break;
+    case "delete-cross-check": removeResearchItem(company, "checks", value, "Remove valuation cross-check?", "This estimate and its assumptions will be removed."); break;
+    case "add-source": sourceEditor(company, null, value); break;
+    case "edit-source": sourceEditor(company, findResearchItem(company, "sources", value)); break;
+    case "delete-source": removeResearchItem(company, "sources", value, "Remove source reference?", "The reference and its link to the research will be removed."); break;
+    case "add-checkpoint": checkpointEditor(company); break;
+    case "edit-checkpoint": checkpointEditor(company, findResearchItem(company, "checkpoints", value)); break;
+    case "delete-checkpoint": removeResearchItem(company, "checkpoints", value, "Remove thesis checkpoint?", "The checkpoint and its review history will be removed."); break;
+    case "add-model": modelEditor(company); break;
+    case "edit-model": modelEditor(company, findResearchItem(company, "models", value)); break;
+    case "delete-model": removeResearchItem(company, "models", value, "Remove valuation model?", "The model and its assumptions will be removed."); break;
+    case "save-brief": saveBrief(company); break;
+    case "delete-brief": removeResearchItem(company, "briefs", value, "Remove saved brief?", "This dated copy will be removed.", () => { selectedBrief = null; }); break;
+    case "print-brief": window.print(); break;
+    case "import-json": importPicker("json"); break;
+    case "import-csv": importPicker("csv", company); break;
+    case "add-scenario": scenarioEditor(company); break;
+    case "edit-scenario": scenarioEditor(company, company.research.scenarios.find(item => item.id === value)); break;
+    case "delete-scenario":
+      openEditor({ title: "Remove valuation scenario?", description: "This scenario and its assumptions will be permanently removed.", submit: "Remove scenario", danger: true,
+        save: () => replaceCompany(company, { research: {
+          ...company.research, updatedAt: new Date().toISOString(),
+          scenarios: company.research.scenarios.filter(item => item.id !== value)
+        } }), success: "Valuation scenario removed." });
+      break;
+    case "archive-company":
+      try {
+        replaceCompany(company, { archived: !company.archived });
+        render();
+        screen.querySelector('[data-action="archive-company"]').focus();
+        notify(company.archived ? "Company restored." : "Company archived.");
+      } catch (error) { storageMessage(error.message.replace(" Your entries are still in this form.", "")); }
+      break;
+    case "delete-record":
+      openEditor({ title: "Remove annual record?", description: "The financial figures for " + record.year + " will be permanently removed.", submit: "Remove record", danger: true,
+        save: () => replaceCompany(company, { records: company.records.filter(row => row.id !== record.id) }), success: "Annual record removed." });
+      break;
+    case "delete-company":
+      openEditor({ title: "Delete company?", description: company.name + " and all of its financial history and research will be permanently removed.", submit: "Delete company", danger: true,
+        save: () => { persist(companies.filter(item => item.id !== company.id)); go("watchlist", null, false); }, success: "Company deleted." });
+      break;
+    case "delete-all":
+      openEditor({ title: "Delete all dashboard data?", description: "This permanently removes every company and all research saved by this dashboard in this browser profile.", submit: "Delete all data", danger: true,
+        save: () => { persist([]); query = ""; scope = "active"; sort = "name"; compared.clear(); compareYear = null; go("watchlist", null, false); }, success: "Dashboard data deleted." });
+      break;
+    case "export": exportData(); break;
+    case "cancel": editor.close(); break;
+  }
+}
+
+document.addEventListener("click", handleAction);
+editor.addEventListener("submit", submitEditor);
+editor.addEventListener("input", clearFieldError);
+editor.addEventListener("change", event => {
+  handleImportChange(event);
+  formSpec?.refresh?.();
+});
+editor.addEventListener("close", () => {
+  if (editor.open) return;
+  formSpec = null;
+  importState = null;
+  if (editorOpener?.isConnected) editorOpener.focus();
+  editorOpener = null;
+});
+screen.addEventListener("input", event => {
+  if (event.target.id === "query") {
+    query = event.target.value;
+    renderCompanyList();
+  }
+});
+screen.addEventListener("toggle", event => {
+  const disclosure = event.target;
+  if (!disclosure.isConnected || !disclosure.dataset.disclosure) return;
+  if (disclosure.open) reviewStates.add(disclosure.dataset.disclosure);
+  else reviewStates.delete(disclosure.dataset.disclosure);
+}, true);
+screen.addEventListener("change", event => {
+  const element = event.target;
+  if (element.id === "review-year" || element.id === "allocation-year") {
+    if (element.id === "review-year") reviewYear = Number(element.value);
+    else allocationYear = Number(element.value);
+    render();
+    document.getElementById(element.id).focus();
+    return;
+  }
+  if (element.id === "brief-selection") {
+    selectedBrief = element.value || null;
+    render();
+    document.getElementById("brief-selection").focus();
+    return;
+  }
+  if (element.id === "trend-metric") {
+    trendMetric = element.value;
+    const company = companies.find(item => item.id === selected);
+    document.getElementById("trend-result").innerHTML = renderTrendResult(company);
+    return;
+  }
+  if (element.dataset.compare) {
+    if (element.checked) compared.add(element.dataset.compare);
+    else compared.delete(element.dataset.compare);
+    renderCompareResult();
+    return;
+  }
+  if (element.id === "compare-year") {
+    compareYear = Number(element.value);
+    renderCompareResult();
+    document.getElementById("compare-year").focus();
+    return;
+  }
+  if (event.target.id === "scope") scope = event.target.value;
+  else if (event.target.id === "sort") sort = event.target.value;
+  else return;
+  renderCompanyList();
+});
+window.addEventListener("online", renderConnectivity);
+window.addEventListener("offline", renderConnectivity);
+window.addEventListener("storage", event => {
+  if (!exampleSession && (event.key === storageKey || event.key === null) && !editor.open) {
+    readStorage();
+    render();
+  }
+});
+const historyDateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const scales = { units: 1, thousands: 1000, millions: 1e6, billions: 1e9 };
+const trendChoices = {
+  income: "Net income", sales: "Net sales", roe: "ROE",
+  debt: "Debt-to-equity", margin: "Net profit margin", free: "Free cash flow",
+  eps: "Net income per diluted share", freePerShare: "Free cash flow per diluted share"
+};
+let trendMetric = "sales";
+let compareYear = null;
+let compared = new Set();
+
+function dateKey() {
+  const today = new Date();
+  return [today.getFullYear(), today.getMonth() + 1, today.getDate()]
+    .map((part, index) => String(part).padStart(index ? 2 : 4, "0")).join("-");
+}
+
+function renderReviewQueue() {
+  const dated = companies.filter(company => !company.archived && company.research.review)
+    .sort((first, second) => first.research.review.localeCompare(second.research.review) ||
+      first.name.localeCompare(second.name));
+  const today = dateKey();
+  const list = dated.length ? '<ul class="review-list">' + dated.map(company => {
+    const date = company.research.review;
+    const status = date < today ? "Overdue" : date === today ? "Due today" : "Upcoming";
+    return `<li>
+      <button class="row-link" type="button" data-action="open-research" data-value="${escape(company.id)}">${escape(company.name)}</button>
+      <time datetime="${escape(date)}">${formatDate(date)}</time>
+      <span class="badge${date < today ? ' missing' : ''}">${status}</span>
+    </li>`;
+  }).join("") + '</ul>' : '<p class="section-empty">Set a review date in a company’s research notes to add it to this queue.</p>';
+  return `<section class="section" aria-labelledby="review-title">
+    <div class="section-head"><h2 id="review-title">Review queue</h2></div>
+    <div class="panel">${list}</div>
+  </section>`;
+}
+
+function renderThesisHistory(research) {
+  const revisions = research.thesisHistory ?? [];
+  return `<section class="section" aria-labelledby="history-title">
+    <div class="section-head"><h2 id="history-title">Thesis history</h2></div>
+    ${revisions.length ? '<div class="panel">' + [...revisions].reverse().map(revision =>
+      '<article class="record"><h3>' + (revision.savedAt
+        ? historyDateFormat.format(new Date(revision.savedAt)) : "Earlier thesis") +
+      '</h3><p class="preserve">' + (escape(revision.thesis) || "Thesis cleared.") + '</p></article>'
+    ).join("") + '</div>' : '<div class="panel"><p class="section-empty">Thesis snapshots appear here as you save changes.</p></div>'}
+  </section>`;
+}
+
+function recordBasis(record) {
+  const currency = record.currency || "Currency unspecified";
+  return currency + " · " + (record.scale || "Units unspecified");
+}
+
+function recordRatio(row, metric) {
+  const indexes = { roe: 0, debt: 1, margin: 2 };
+  return ratios(row)[indexes[metric]][1];
+}
+
+function renderTrends(company) {
+  if (!company.records.length) return "";
+  return `<section class="panel detail-panel trend-panel" aria-labelledby="trend-title">
+    <div class="section-head">
+      <h2 id="trend-title">Financial trends</h2>
+      <label class="compact-field">Metric <select id="trend-metric">${Object.entries(trendChoices).map(([key,label]) =>
+        '<option value="' + key + '"' + (key === trendMetric ? ' selected' : '') + '>' + escape(label) + '</option>').join("")}
+      </select></label>
+    </div>
+    <div id="trend-result">${renderTrendResult(company)}</div>
+    ${renderAnnualTable(company)}
+  </section>`;
+}
+
+function renderTrendResult(company) {
+  const statement = ["income", "sales", "free"].includes(trendMetric);
+  const perShare = ["eps", "freePerShare"].includes(trendMetric);
+  const rows = [...company.records].sort((a,b) => a.year - b.year);
+  const groups = new Map();
+  for (const row of rows) {
+    const claim = cashMetrics(row);
+    const label = perShare ? "per diluted share" : "currency units";
+    const monetary = statement || perShare;
+    const knownBasis = row.currency && row.scale && (!perShare || row.shareScale);
+    const group = !monetary ? "Ratios by fiscal year" : knownBasis ? row.currency + " · " + label : "Unspecified basis · " + row.year;
+    const amount = trendMetric === "free" ? claim.free : row[trendMetric];
+    const result = statement ? { value: amount * (scales[row.scale] || 1), unit: "" }
+      : perShare ? { value: claim[trendMetric], unit: "" } : recordRatio(row, trendMetric);
+    if (statement && !Number.isFinite(amount)) result.value = NaN;
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push({ year: row.year, ...result });
+  }
+  return '<div class="trend-groups">' + [...groups].map(([label, points]) => {
+    const max = Math.max(...points.filter(point => Number.isFinite(point.value)).map(point => Math.abs(point.value)), 0);
+    return `<figure class="trend-group"><figcaption>${escape(label)}</figcaption><ul>${points.map(point => {
+      const shown = Number.isFinite(point.value) ? displayNumber(point.value) + point.unit : "Unavailable";
+      const width = max && Number.isFinite(point.value) ? Math.abs(point.value) / max * 50 : 0;
+      const side = point.value < 0 ? "negative" : "positive";
+      return `<li><span>${point.year}</span><span class="trend-track" aria-hidden="true"><span class="trend-bar ${side}" style="width:${width}%"></span></span><span>${shown}</span></li>`;
+    }).join("")}</ul></figure>`;
+  }).join("") + '</div>';
+}
+
+function renderAnnualTable(company) {
+  const columns = ["Fiscal year", "Currency & units", "Net sales", "Net income", "ROE", "Debt-to-equity", "Margin"];
+  return `<table class="responsive-table compact-table" aria-label="Financial history by year">
+    <thead><tr>${columns.map(label => '<th scope="col">' + escape(label) + '</th>').join("")}</tr></thead>
+    <tbody>${[...company.records].sort((a,b) => b.year - a.year).map(row => {
+      const values = [row.year, escape(recordBasis(row)), displayNumber(row.sales), displayNumber(row.income),
+        ...ratios(row).map(([, result]) => ratioValue(result, true))];
+      return '<tr>' + values.map((value,index) => '<td data-label="' + escape(columns[index]) + '">' + value + '</td>').join("") + '</tr>';
+    }).join("")}</tbody></table>`;
+}
+
+function renderCompare() {
+  const sorted = [...companies].sort((a,b) => a.name.localeCompare(b.name));
+  screen.innerHTML = `<div class="page-head"><div><h1 id="title" tabindex="-1">Compare companies</h1><p>Pick two or more companies to compare their figures for the same fiscal year.</p></div></div>
+    ${sorted.length ? `<fieldset class="panel detail-panel compare-picker">
+      <legend>Companies</legend>
+      <div class="compare-options">${sorted.map(company => `<label><input type="checkbox" data-compare="${escape(company.id)}"${compared.has(company.id) ? " checked" : ""}>
+      <span>${escape(company.name)}${company.ticker ? ' · ' + escape(company.ticker) : ''}${company.archived ? ' · Archived' : ''}</span></label>`).join("")}</div>
+    </fieldset><section class="section" id="compare-result" aria-label="Company comparison"></section>`
+    : '<div class="panel empty"><h2>No companies to compare</h2><p>Add companies and annual records to start a comparison.</p>' + button("watchlist", "Go to watchlist", "primary") + '</div>'}`;
+  renderCompareResult();
+}
+
+function renderCompareResult() {
+  const result = document.getElementById("compare-result");
+  if (!result) return;
+  const entries = companies.filter(company => compared.has(company.id));
+  if (entries.length < 2) {
+    result.innerHTML = '<p>Select at least two companies.</p>';
+    return;
+  }
+  const years = [...new Set(entries.flatMap(company => company.records.map(row => row.year)))].sort((a,b) => b-a);
+  if (!years.length) {
+    result.innerHTML = '<p>Add annual records to compare these companies.</p>';
+    return;
+  }
+  if (!years.includes(compareYear)) {
+    compareYear = years.find(year => entries.every(company => company.records.some(row => row.year === year))) ?? years[0];
+  }
+  const columns = ["Company", "Currency & units", "Net sales", "Net income", "ROE", "Debt-to-equity", "Net margin"];
+  result.innerHTML = `<div class="section-head"><h2>Annual comparison</h2><label class="compact-field">Fiscal year
+    <select id="compare-year">${years.map(year => '<option' + (year === compareYear ? " selected" : "") + '>' + year + '</option>').join("")}</select></label></div>
+    <p class="comparison-note">Monetary figures use each record’s entered currency and units. A dash means a figure or ratio is unavailable.</p>
+    <div class="panel"><table class="responsive-table" aria-label="Annual company comparison">
+      <thead><tr>${columns.map(label => '<th scope="col">' + escape(label) + '</th>').join("")}</tr></thead>
+      <tbody>${entries.map(company => {
+        const row = company.records.find(record => record.year === compareYear);
+        const name = '<button class="row-link" type="button" data-action="open-company" data-value="' + escape(company.id) + '">' + escape(company.name) + '</button>';
+        const values = row ? [escape(recordBasis(row)), displayNumber(row.sales), displayNumber(row.income),
+          ...ratios(row).map(([, value]) => ratioValue(value, true))] : ["No record for " + compareYear, "—", "—", "—", "—", "—"];
+        return '<tr><td>' + name + '</td>' + values.map((value,index) => '<td data-label="' +
+          escape(columns[index + 1]) + '">' + value + '</td>').join("") + '</tr>';
+      }).join("")}</tbody>
+    </table></div>`;
+}
+
+function renderScenarios(company) {
+  const scenarios = company.research.scenarios ?? [];
+  return `<section class="section" aria-labelledby="scenarios-title">
+    <div class="section-head"><h2 id="scenarios-title">Valuation scenarios</h2>${button("add-scenario", "+ Add scenario", "primary")}</div>
+    <div class="panel">${scenarios.length ? scenarios.map(scenario => {
+      const result = valuation({ estimate: scenario.estimate, price: company.research.price });
+      return `<article class="record">
+        <div class="record-actions"><div><h3>${escape(scenario.name)}</h3><p class="sub">Scenario date · ${formatDate(scenario.date)}</p></div>
+        <div class="record-actions">${button("edit-scenario", "Edit", "", scenario.id)}${button("delete-scenario", "Remove", "danger", scenario.id)}</div></div>
+        ${scenario.assumptions ? '<p class="preserve">' + escape(scenario.assumptions) + '</p>' : ""}
+        ${metricList([
+          ["Estimated value · user-entered", displayNumber(scenario.estimate)],
+          ["Value difference", Number.isFinite(result.difference) ? displayNumber(result.difference) : "Unavailable"],
+          ["Percentage difference", ratioValue(result.percent)]
+        ])}
+      </article>`;
+    }).join("") : '<p class="section-empty">Save alternative estimates with their assumptions and compare them against the company’s entered market price.</p>'}</div>
+  </section>`;
+}
+
+function scenarioEditor(company, scenario) {
+  openEditor({
+    title: scenario ? "Edit scenario" : "Add valuation scenario",
+    fields: [
+      { key: "name", label: "Scenario name", type: "text", required: true, value: scenario?.name },
+      { key: "estimate", label: "Estimated value", type: "number", required: true, value: scenario?.estimate },
+      { key: "date", label: "Scenario date", type: "date", required: true, value: scenario?.date || dateKey() },
+      { key: "assumptions", label: "Assumptions", type: "textarea", value: scenario?.assumptions }
+    ],
+    save: values => {
+      const next = { ...values, id: scenario?.id ?? id(), updatedAt: new Date().toISOString() };
+      const previous = company.research.scenarios ?? [];
+      const scenarios = scenario ? previous.map(item => item.id === scenario.id ? next : item) : [...previous, next];
+      replaceCompany(company, { research: { ...company.research, scenarios, updatedAt: next.updatedAt } });
+    }
+  });
+}
+
+function saveResearch(company, values) {
+  const previous = company.research;
+  const now = new Date().toISOString();
+  let thesisHistory = previous.thesisHistory ?? [];
+  const prior = previous.thesis || "";
+  const next = values.thesis || "";
+  if (prior !== next) {
+    if (!thesisHistory.length && prior) {
+      thesisHistory = [{ id: id(), savedAt: null, thesis: prior }];
+    }
+    thesisHistory = [...thesisHistory, { id: id(), savedAt: now, thesis: next }];
+  }
+  replaceCompany(company, { research: { ...previous, ...values, thesisHistory, updatedAt: now } });
+}
+
+let importState = null;
+
+function validISODate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000")) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return Number.isFinite(+parsed) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function maybe(value, test) {
+  return value == null || test(value);
+}
+
+function validText(value) { return typeof value === "string"; }
+function nonempty(value) { return validText(value) && value.trim().length > 0; }
+function validTimestamp(value) {
+  return validText(value) && /^\d{4}-\d{2}-\d{2}T/.test(value) && Number.isFinite(Date.parse(value));
+}
+function validCurrency(value) { return validText(value) && /^[A-Z]{3}$/.test(value); }
+function validScale(value) { return Object.hasOwn(scales, value); }
+function validYear(value) { return Number.isInteger(value) && value >= 1 && value <= 9999; }
+function object(value) { return value && typeof value === "object" && !Array.isArray(value); }
+function unique(items, key) { return new Set(items.map(item => item[key])).size === items.length; }
+
+function parseBackup(text) {
+  let data;
+  try { data = JSON.parse(text); }
+  catch { throw new Error("This file is not valid JSON. Choose a JSON backup exported by the dashboard."); }
+  if (!object(data) || data.version !== 1 || !Array.isArray(data.companies)) {
+    throw new Error("Choose a supported dashboard JSON export with a version and company list.");
+  }
+  const item = value => object(value) && nonempty(value.id) && validTimestamp(value.updatedAt);
+  const list = (values, check) => maybe(values, entries => Array.isArray(entries) && entries.every(check) && unique(entries, "id"));
+  const nonnegative = value => Number.isFinite(value) && value >= 0;
+
+  function validQuality(marking) {
+    return object(marking) && object(marking.fields) && maybe(marking.note, validText) &&
+      Object.entries(marking.fields).every(([name, state]) =>
+        financialFields.some(([key]) => key === name) && Object.hasOwn(provenance, state));
+  }
+
+  function validAllocation(allocation) {
+    return object(allocation) && maybe(allocation.note, validText) &&
+      allocationFields.every(([key]) => maybe(allocation[key], nonnegative)) &&
+      maybe(allocation.currency, validCurrency) && maybe(allocation.scale, validScale) && maybe(allocation.shareScale, validScale);
+  }
+
+  function validDebt(debt) {
+    return item(debt) && nonempty(debt.name) && validYear(debt.year) && Number.isFinite(debt.amount) && debt.amount > 0 &&
+      validCurrency(debt.currency) && validScale(debt.scale) && Number.isFinite(debt.amount * scales[debt.scale]) &&
+      Object.hasOwn(debtRates, debt.rateType) && maybe(debt.rate, nonnegative) && maybe(debt.note, validText);
+  }
+
+  function validDecision(decision) {
+    return item(decision) && validISODate(decision.date) && Object.hasOwn(journalStates, decision.state) &&
+      nonempty(decision.reason) && maybe(decision.briefId, nonempty) && maybe(decision.briefTitle, nonempty);
+  }
+
+  function validRecord(row, companyId) {
+    return item(row) && row.companyId === companyId && validYear(row.year) &&
+      financialFields.every(([key]) => maybe(row[key], Number.isFinite)) &&
+      maybe(row.capex, amount => amount >= 0) && maybe(row.shares, count => count > 0) &&
+      maybe(row.currency, validCurrency) && maybe(row.scale, validScale) && maybe(row.shareScale, validScale) &&
+      maybe(row.cashBalance, nonnegative) && maybe(row.quality, validQuality) && maybe(row.allocation, validAllocation);
+  }
+
+  function validSource(source) {
+    return item(source) && nonempty(source.title) &&
+      maybe(source.recordId, nonempty) && (source.recordId ? validYear(source.year) : source.year == null) &&
+      maybe(source.metric, metric => financialFields.some(([key]) => key === metric)) &&
+      ["claim", "reference", "page", "excerpt"].every(key => maybe(source[key], validText)) &&
+      [source.reference, source.page, source.excerpt].some(nonempty);
+  }
+
+  function validCheckpoint(checkpoint) {
+    return item(checkpoint) && nonempty(checkpoint.name) && nonempty(checkpoint.expectation) &&
+      nonempty(checkpoint.threshold) && validISODate(checkpoint.due) && Object.hasOwn(outcomes, checkpoint.status) &&
+      maybe(checkpoint.explanation, validText) && Array.isArray(checkpoint.reviews) &&
+      checkpoint.reviews.every(review => object(review) && Object.hasOwn(outcomes, review.status) &&
+        maybe(review.explanation, validText) && validTimestamp(review.reviewedAt));
+  }
+
+  function validResearch(profile, companyId, allowBriefs) {
+    return item(profile) && profile.companyId === companyId &&
+      noteFields.every(([key]) => maybe(profile[key], validText)) && maybe(profile.review, validISODate) &&
+      maybe(profile.estimate, Number.isFinite) && maybe(profile.price, Number.isFinite) &&
+      list(profile.thesisHistory, snapshot =>
+        object(snapshot) && nonempty(snapshot.id) && maybe(snapshot.savedAt, validTimestamp) && validText(snapshot.thesis)
+      ) &&
+      list(profile.scenarios, scenario =>
+        item(scenario) && nonempty(scenario.name) && Number.isFinite(scenario.estimate) &&
+        validISODate(scenario.date) && maybe(scenario.assumptions, validText)
+      ) &&
+      list(profile.sources, validSource) && list(profile.checkpoints, validCheckpoint) &&
+      list(profile.models, model => item(model) && maybe(model.currency, validCurrency) && !modelValidation(model)) &&
+      list(profile.debt, validDebt) && list(profile.decisions, validDecision) &&
+      list(profile.checks, check => item(check) && crossCheckValid(check) &&
+        validCurrency(check.currency) && maybe(check.year, validYear) && maybe(check.note, validText)) &&
+      (allowBriefs
+        ? list(profile.briefs, brief =>
+          item(brief) && nonempty(brief.title) && brief.company?.id === companyId && validCompany(brief.company, false))
+        : profile.briefs == null);
+  }
+
+  function validCompany(company, allowBriefs = true) {
+    return item(company) && nonempty(company.name) && validText(company.ticker) &&
+      typeof company.archived === "boolean" && validTimestamp(company.createdAt) &&
+      Array.isArray(company.records) && company.records.every(row => validRecord(row, company.id)) &&
+      unique(company.records, "id") && unique(company.records, "year") &&
+      validResearch(company.research, company.id, allowBriefs);
+  }
+
+  for (const [index, company] of data.companies.entries()) {
+    if (!validCompany(company)) {
+      throw new Error("Company " + (index + 1) + " in the backup has unsupported or invalid data. Nothing has been restored.");
+    }
+  }
+  if (!unique(data.companies, "id")) throw new Error("The backup contains duplicate company IDs. Choose a valid dashboard backup.");
+  return data.companies;
+}
+
+const csvFields = [
+  ["year", "Fiscal year", ["year", "period", "periodyear", "fiscalyear"]],
+  ["income", "Net income", ["income", "netincome"]],
+  ["equity", "Shareholders’ equity", ["equity", "shareholdersequity", "totalshareholdersequity"]],
+  ["liabilities", "Total liabilities", ["liabilities", "totalliabilities"]],
+  ["sales", "Net sales", ["sales", "netsales", "revenue"]],
+  ["market", "Market price", ["market", "marketprice", "price"]],
+  ["currency", "Currency", ["currency", "currencycode"]],
+  ["scale", "Units", ["units", "scale", "statementunits"]],
+  ["cashFlow", "Operating cash flow", ["cashflow", "operatingcashflow", "cashfromoperations"]],
+  ["capex", "Capital expenditure", ["capex", "capitalexpenditure", "capitalexpenditures"]],
+  ["shares", "Diluted share count", ["shares", "dilutedshares", "dilutedsharecount", "dilutedweightedaverageshares"]],
+  ["shareScale", "Share-count units", ["shareunits", "sharescale", "sharecountunits"]],
+  ["cashBalance", "Cash and cash equivalents at year end", ["cashbalance", "cashandcashequivalents", "cashandcashequivalentsatyearend", "yearendcash"]]
+];
+
+function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, "");
+  const rows = [];
+  let row = [];
+  let value = "";
+  let state = "start";
+  function commitField() {
+    row.push(value.trim());
+    value = "";
+    state = "start";
+  }
+  function commitRow() {
+    commitField();
+    if (row.some(Boolean)) rows.push(row);
+    row = [];
+  }
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+    if (state === "quoted") {
+      if (char === '"' && text[index + 1] === '"') { value += '"'; index++; }
+      else if (char === '"') state = "closed";
+      else value += char;
+      continue;
+    }
+    if (char === ",") commitField();
+    else if (char === "\n" || char === "\r") {
+      commitRow();
+      if (char === "\r" && text[index + 1] === "\n") index++;
+    } else if (state === "closed" && /[ \t]/.test(char)) {
+      continue;
+    } else if (char === '"' && state === "start") {
+      state = "quoted";
+    } else if (char === '"' || state === "closed") {
+      throw new Error("The CSV has an invalid quoted field near row " + (rows.length + 1) + ".");
+    } else {
+      value += char;
+      state = "plain";
+    }
+  }
+  if (state === "quoted") throw new Error("The CSV ends inside a quoted field.");
+  commitRow();
+  if (rows.length < 2) throw new Error("Include a header row and at least one annual record in the CSV.");
+  const [headers, ...entries] = rows;
+  if (entries.some(entry => entry.length !== headers.length)) {
+    throw new Error("Every data row must have the same number of columns as the header.");
+  }
+  return { headers, entries };
+}
+
+function mapCSV(parsed, mapping) {
+  const columns = Object.entries(mapping).filter(([, index]) => Number.isInteger(index));
+  if (!Number.isInteger(mapping.year)) throw new Error("Map a column to Fiscal year.");
+  if (columns.length < 2) throw new Error("Map at least one financial or reporting-basis column.");
+  if (new Set(columns.map(([, index]) => index)).size !== columns.length) {
+    throw new Error("Map each CSV column to at most one dashboard field.");
+  }
+  const records = parsed.entries.map((entry, index) => {
+    const record = {};
+    for (const [key, column] of columns) {
+      const text = entry[column];
+      const type = ["year", "currency", "scale", "shareScale"].includes(key) ? key : annualValueType(key);
+      const normalized = ["scale", "shareScale"].includes(key) ? text.toLowerCase() : text;
+      const result = parseField({ key, type, label: csvFields.find(([id]) => id === key)[1], required: key === "year" },
+        { value: normalized, validity: {} });
+      if (result.error) throw new Error("CSV data row " + (index + 1) + " · " + csvFields.find(([id]) => id === key)[1] + ". " + result.error);
+      record[key] = result.value;
+    }
+    return record;
+  });
+  if (!unique(records, "year")) throw new Error("The CSV contains more than one row for the same fiscal year.");
+  return records;
+}
+
+function importPicker(kind, company) {
+  const csv = kind === "csv";
+  openEditor({
+    title: csv ? "Import annual figures" : "Restore JSON backup",
+    description: csv
+      ? "Choose a comma-separated file with column headings. Values are imported into " + company.name + ". Use plain numbers without currency symbols or thousands separators."
+      : "Choose a dashboard JSON backup. You’ll see which companies are new and which already exist before you restore.",
+    submit: csv ? "Import records" : "Restore companies",
+    extra: `<div class="group"><label for="import-file">${csv ? "CSV file" : "JSON backup"}</label>
+      <input id="import-file" type="file" accept="${csv ? ".csv,text/csv" : ".json,application/json"}"></div>
+      <div id="import-display"></div><p id="import-status" class="form-error" role="alert"></p>`,
+    save: () => saveImport(importState),
+    success: csv ? "Annual records imported." : "Backup restored."
+  });
+  importState = { kind, company, data: null, mapping: null, plan: null, strategy: "keep" };
+  document.getElementById("import-file").focus();
+  updateImportPreview();
+}
+
+async function readImport(file) {
+  const state = importState;
+  state.data = null;
+  state.plan = null;
+  state.mapping = null;
+  state.strategy = "keep";
+  const display = document.getElementById("import-display");
+  display.innerHTML = '<p id="import-preview" role="status"></p>';
+  const submit = editor.querySelector('[type="submit"]');
+  const status = document.getElementById("import-status");
+  status.textContent = "";
+  submit.disabled = true;
+  const token = Symbol();
+  state.token = token;
+  if (!file) return;
+  document.getElementById("import-preview").textContent = "Reading file…";
+  try {
+    const raw = (await file.text()).replace(/^\uFEFF/, "");
+    if (importState !== state || state.token !== token || !editor.open) return;
+    state.data = state.kind === "csv" ? parseCSV(raw) : parseBackup(raw);
+    if (state.kind === "csv") {
+      const keys = state.data.headers.map(header => header.toLowerCase().replace(/[^a-z0-9]/g, ""));
+      state.mapping = Object.fromEntries(csvFields.map(([key, , aliases]) =>
+        [key, keys.findIndex(column => aliases.includes(column))]).filter(([, index]) => index >= 0));
+    }
+    renderImportControls(state, display);
+    updateImportPreview();
+  } catch (error) {
+    if (importState !== state || state.token !== token || !editor.open) return;
+    document.getElementById("import-preview").textContent = "";
+    status.textContent = error.message;
+  }
+}
+
+function renderImportControls(state, display) {
+  const csv = state.kind === "csv";
+  const mapping = csv ? '<div class="form-grid import-mapping">' + csvFields.map(([key,label]) =>
+    '<label class="group">' + escape(label) + '<select data-mapping="' + key + '"><option value="">Choose column</option>' +
+    state.data.headers.map((header, index) => '<option value="' + index + '"' +
+      (state.mapping[key] === index ? ' selected' : '') + '>' + escape(header || "Unnamed column " + (index + 1)) + '</option>').join("") +
+    '</select></label>').join("") + '</div>' : "";
+  display.innerHTML = mapping + `<div class="group import-strategy">
+    <label for="import-strategy">${csv ? "When a fiscal year already exists" : "When a company ID already exists"}</label>
+    <select id="import-strategy"><option value="keep">Keep existing ${csv ? "record" : "company"}</option>
+    <option value="replace">${csv ? "Update mapped fields" : "Replace with backup copy"}</option></select>
+    <p class="hint">${csv ? "When updating, blank cells in mapped columns clear those values. Unmapped fields stay as entered."
+      : "Replacing a company also replaces its financial records, research, and scenarios with the backup’s copy."}</p>
+    </div><div id="import-preview" aria-live="polite"></div>`;
+}
+
+function updateImportPreview() {
+  const state = importState;
+  const status = document.getElementById("import-status");
+  const preview = document.getElementById("import-preview");
+  const submit = editor.querySelector('[type="submit"]');
+  state.plan = null;
+  status.textContent = "";
+  submit.disabled = true;
+  if (!state.data) return;
+  const csv = state.kind === "csv";
+  try {
+    const incoming = csv ? mapCSV(state.data, state.mapping) : state.data;
+    const existing = csv ? state.company.records : companies;
+    const key = csv ? "year" : "id";
+    const existingKeys = new Set(existing.map(item => item[key]));
+    const replace = state.strategy === "replace";
+    const additions = incoming.filter(item => !existingKeys.has(item[key]));
+    const matches = incoming.filter(item => existingKeys.has(item[key]));
+    const actions = incoming.map(item => {
+      const match = existingKeys.has(item[key]);
+      const action = !match ? "Add" : replace ? (csv ? "Update" : "Replace") : "Keep existing";
+      return { item, action };
+    });
+    const previewTable = actions.length ? `<ul class="import-preview-list">${actions.map(({ item, action }) =>
+      `<li><span>${csv ? escape(item.year + previewCSVValues(item)) : escape(item.name + (item.ticker ? " · " + item.ticker : ""))}</span>
+      <span class="badge">${action}</span></li>`).join("")}</ul>` : "";
+    const checks = csv ? previewCSVChecks(existing, additions, replace ? matches : []) : "";
+    preview.innerHTML = `<p class="import-summary">${additions.length} to add · ${matches.length} ${replace ? (csv ? "to update" : "to replace") : "to keep"}</p>${previewTable}${checks}`;
+    state.plan = { additions, matches: replace ? matches : [] };
+    submit.disabled = !additions.length && (!replace || !matches.length);
+  } catch (error) {
+    preview.textContent = "";
+    status.textContent = error.message;
+  }
+}
+
+function previewCSVValues(record) {
+  const details = csvFields.slice(1).filter(([key]) => key in record)
+    .map(([key, label]) => label + " " + (record[key] ?? "—"));
+  return details.length ? " · " + details.join(" · ") : "";
+}
+
+function saveImport(state) {
+  const { additions, matches } = state.plan ?? { additions: [], matches: [] };
+  if (!additions.length && !matches.length) throw new Error("Choose a file with records to add or replace.");
+  if (state.kind === "json") {
+    const updates = new Map(matches.map(company => [company.id, company]));
+    persist([...companies.map(company => updates.get(company.id) ?? company), ...additions]);
+    return;
+  }
+  const company = state.company;
+  const now = new Date().toISOString();
+  const updates = new Map(matches.map(row => [row.year, row]));
+  const records = company.records.map(row => updates.has(row.year)
+    ? preserveProvenance(row, { ...row, ...updates.get(row.year), updatedAt: now }) : row);
+  records.push(...additions.map(row => ({ ...row, id: id(), companyId: company.id, updatedAt: now })));
+  replaceCompany(company, { records });
+}
+
+function handleImportChange(event) {
+  const element = event.target;
+  if (!importState) return;
+  if (element.id === "import-file") {
+    readImport(element.files[0]);
+    return;
+  }
+  if (element.id === "import-strategy") importState.strategy = element.value;
+  else if (element.dataset.mapping) {
+    importState.mapping[element.dataset.mapping] = element.value === "" ? null : Number(element.value);
+  } else return;
+  updateImportPreview();
+}
+
+const outcomes = { unresolved: "Unresolved", met: "Met", missed: "Missed" };
+const sourceMetrics = () => [["", "Entire annual record"], ...financialFields];
+const researchList = (company, key) => company.research[key] ?? [];
+
+function saveResearchItem(company, key, existing, values) {
+  const now = new Date().toISOString();
+  const previous = researchList(company, key);
+  const item = { ...values, id: existing?.id ?? id(), updatedAt: now };
+  const items = existing ? previous.map(entry => entry.id === item.id ? item : entry) : [...previous, item];
+  replaceCompany(company, { research: { ...company.research, [key]: items, updatedAt: now } });
+  return item;
+}
+
+function removeResearchItem(company, key, itemId, title, description, afterSave) {
+  openEditor({
+    title, description, submit: "Remove", danger: true, success: "Removed.",
+    save: () => {
+      replaceCompany(company, { research: {
+        ...company.research, updatedAt: new Date().toISOString(),
+        [key]: researchList(company, key).filter(item => item.id !== itemId)
+      } });
+      afterSave?.();
+    }
+  });
+}
+
+function editableGroup(addAction, addLabel, item, editAction, removeAction) {
+  if (!item) return button(addAction, addLabel, "primary");
+  return '<div class="record-actions">' + button(editAction, "Edit", "", item.id) +
+    button(removeAction, "Remove", "danger", item.id) + '</div>';
+}
+
+function sourceTarget(company, source) {
+  if (!source.recordId) return "Thesis" + (source.claim ? " · " + source.claim : "");
+  const year = company.records.find(row => row.id === source.recordId)?.year;
+  const metric = financialFields.find(([key]) => key === source.metric)?.[1];
+  return (year ? "Fiscal year " + year : "Removed annual record · " + source.year) + (metric ? " · " + metric : "");
+}
+
+function renderSources(company, sources, actions = true, emptyMessage = "Add a filing reference, page number, or excerpt to document the figures or claims you rely on.") {
+  if (!sources.length) return '<div class="panel"><p class="section-empty">' + escape(emptyMessage) + '</p></div>';
+  return '<div class="panel">' + sources.map(source => `<article class="record">
+    <div class="record-actions"><div><h3>${escape(source.title)}</h3><p class="sub">${escape(sourceTarget(company, source))}</p></div>
+    ${actions ? editableGroup("", "", source, "edit-source", "delete-source") : ""}</div>
+    ${source.reference ? '<p class="preserve">' + escape(source.reference) + '</p>' : ""}
+    ${source.page ? '<p class="sub">Page or section · ' + escape(source.page) + '</p>' : ""}
+    ${source.excerpt ? '<blockquote class="source-excerpt">' + escape(source.excerpt) + '</blockquote>' : ""}
+  </article>`).join("") + '</div>';
+}
+
+function sourceEditor(company, source, recordId = "") {
+  const previousId = source?.recordId ?? recordId;
+  const records = [...company.records].sort((a,b) => b.year - a.year);
+  const targets = [["", "Thesis"], ...records.map(row => [row.id, "Fiscal year " + row.year])];
+  if (previousId && !records.some(row => row.id === previousId)) {
+    targets.push([previousId, "Removed annual record · " + source.year]);
+  }
+  openEditor({
+    title: source ? "Edit source reference" : "Add source reference",
+    requiredGroup: {
+      label: "Source evidence",
+      keys: ["reference", "page", "excerpt"],
+      error: "Enter a filing or source reference, a page or section, or a short excerpt."
+    },
+    fields: [
+      { key: "title", label: "Source title", required: true, value: source?.title },
+      { key: "recordId", label: "Link evidence to", type: "choice", options: targets, value: previousId },
+      { key: "metric", label: "Financial figure", type: "choice", options: sourceMetrics(), value: source?.metric },
+      { key: "claim", label: "Thesis claim (optional)", type: "textarea", value: source?.claim },
+      { key: "reference", label: "Filing or source reference", value: source?.reference },
+      { key: "page", label: "Page or section", value: source?.page },
+      { key: "excerpt", label: "Excerpt", type: "textarea", value: source?.excerpt }
+    ],
+    refresh: () => {
+      const annual = Boolean(document.getElementById("field-recordId").value);
+      document.getElementById("field-metric").closest(".group").hidden = !annual;
+      document.getElementById("field-claim").closest(".group").hidden = annual;
+    },
+    save: values => {
+      const year = values.recordId
+        ? company.records.find(row => row.id === values.recordId)?.year ?? source?.year
+        : null;
+      saveResearchItem(company, "sources", source, {
+        ...values, recordId: values.recordId || null, year,
+        claim: values.recordId ? null : values.claim, metric: values.recordId ? values.metric : null
+      });
+    }
+  });
+}
+
+function renderCheckpoints(company, actions = true) {
+  const items = [...researchList(company, "checkpoints")].sort((first, second) => first.due.localeCompare(second.due));
+  if (!items.length) {
+    return '<div class="panel"><p class="section-empty">Record what you expect to see, what would weaken the thesis, and when to check.</p></div>';
+  }
+  return '<div class="panel">' + items.map(item => `<article class="record">
+    <div class="record-actions">
+      <div><h3>${escape(item.name)}</h3><p class="sub"><span class="badge${item.status === "missed" ? " missing" : ""}">${outcomes[item.status]}</span> · Due ${formatDate(item.due)}</p></div>
+      ${actions ? editableGroup("", "", item, "edit-checkpoint", "delete-checkpoint") : ""}
+    </div>
+    <dl class="notes checkpoint-notes">
+      <div><dt>What you expect</dt><dd>${escape(item.expectation)}</dd></div>
+      <div><dt>What would weaken the thesis</dt><dd>${escape(item.threshold)}</dd></div>
+      ${item.explanation ? '<div><dt>Latest review notes</dt><dd>' + escape(item.explanation) + '</dd></div>' : ""}
+    </dl>
+    ${actions && item.reviews.length ? '<details class="review-log"><summary>Review history (' + item.reviews.length +
+      ')</summary><ol>' + [...item.reviews].reverse().map(review =>
+        '<li><strong>' + outcomes[review.status] + '</strong> · ' + historyDateFormat.format(new Date(review.reviewedAt)) +
+        (review.explanation ? '<p class="preserve">' + escape(review.explanation) + '</p>' : '') + '</li>').join("") +
+      '</ol></details>' : ""}
+  </article>`).join("") + '</div>';
+}
+
+function checkpointEditor(company, checkpoint) {
+  openEditor({
+    title: checkpoint ? "Edit thesis checkpoint" : "Add thesis checkpoint",
+    fields: [
+      { key: "name", label: "Checkpoint name", value: checkpoint?.name, required: true },
+      { key: "expectation", label: "What do you expect?", type: "textarea", value: checkpoint?.expectation, required: true },
+      { key: "threshold", label: "What would weaken the thesis?", type: "textarea", value: checkpoint?.threshold, required: true },
+      { key: "due", label: "Check by", type: "date", value: checkpoint?.due, required: true },
+      { key: "status", label: "Review outcome", type: "choice", options: Object.entries(outcomes), value: checkpoint?.status ?? "unresolved" },
+      { key: "explanation", label: "Review notes", type: "textarea", value: checkpoint?.explanation }
+    ],
+    save: values => {
+      const priorStatus = checkpoint?.status ?? "unresolved";
+      const priorExplanation = checkpoint?.explanation ?? null;
+      const reviews = checkpoint?.reviews ?? [];
+      if ((values.status !== "unresolved" || (checkpoint && priorStatus !== values.status)) && !values.explanation) {
+        throw new Error("Add review notes explaining the selected outcome.");
+      }
+      const updated = values.status !== priorStatus || values.explanation !== priorExplanation;
+      saveResearchItem(company, "checkpoints", checkpoint, {
+        ...values,
+        reviews: updated ? [...reviews, { status: values.status, explanation: values.explanation, reviewedAt: new Date().toISOString() }] : reviews
+      });
+    }
+  });
+}
+
+function renderEvidence(company) {
+  return `<section aria-labelledby="checkpoints-heading">
+    <div class="section-head"><h2 id="checkpoints-heading">Thesis checkpoints</h2>${button("add-checkpoint", "+ Add checkpoint", "primary")}</div>
+    ${renderCheckpoints(company)}
+  </section>
+  <section class="section" aria-labelledby="sources-heading">
+    <div class="section-head"><h2 id="sources-heading">Source references</h2>${button("add-source", "+ Add source", "primary")}</div>
+    ${renderSources(company, researchList(company, "sources"))}
+  </section>`;
+}
+
+function renderCheckpointQueue() {
+  const today = dateKey();
+  const rows = companies.filter(company => !company.archived).flatMap(company =>
+    researchList(company, "checkpoints").filter(item => item.status === "unresolved").map(item => ({ company, item }))
+  ).sort((a,b) => a.item.due.localeCompare(b.item.due));
+  if (!rows.length) return "";
+  return `<section class="section" aria-labelledby="check-queue-heading"><div class="section-head"><h2 id="check-queue-heading">Open thesis checkpoints</h2></div>
+    <div class="panel"><ul class="review-list">${rows.map(({ company, item }) => `<li>
+      <button class="row-link" type="button" data-action="open-evidence" data-value="${escape(company.id)}">${escape(company.name + " · " + item.name)}</button>
+      <time datetime="${escape(item.due)}">${formatDate(item.due)}</time>
+      <span class="badge${item.due < today ? " missing" : ""}">${item.due < today ? "Overdue" : item.due === today ? "Due today" : "Upcoming"}</span>
+    </li>`).join("")}</ul></div>
+  </section>`;
+}
+
+function cashMetrics(row) {
+  const free = Number.isFinite(row.cashFlow) && Number.isFinite(row.capex) ? row.cashFlow - row.capex : NaN;
+  const reportScale = scales[row.scale];
+  const shareScale = scales[row.shareScale];
+  const factor = reportScale / shareScale;
+  const perShare = value => Number.isFinite(value) && row.shares > 0 && Number.isFinite(factor)
+    ? value / row.shares * factor : NaN;
+  return { free, eps: perShare(row.income), freePerShare: perShare(free) };
+}
+
+function renderCashMetrics(row) {
+  if (cashFlowFields.every(([key]) => !Number.isFinite(row[key]))) return "";
+  const metrics = cashMetrics(row);
+  return `<p class="sub">Diluted shares · ${escape(row.shareScale || "Units unspecified")}</p>
+    ${metricList([
+      ["Free cash flow", displayNumber(metrics.free)],
+      ["Net income per diluted share", displayNumber(metrics.eps)],
+      ["Free cash flow per diluted share", displayNumber(metrics.freePerShare)]
+    ])}
+    <p class="hint">Enter statement units and share-count units to calculate per-share figures.</p>`;
+}
+
+const modelFields = [
+  ["base", "Base annual free cash flow", "number"],
+  ["years", "Forecast years (1–30)", "forecast-years"],
+  ["growth", "Forecast annual cash-flow growth (%)", "number"],
+  ["discount", "Discount rate (%)", "nonnegative"],
+  ["terminal", "Terminal growth rate (%)", "number"],
+  ["debt", "Net debt (negative for net cash)", "number"],
+  ["shares", "Diluted shares outstanding", "positive"],
+  ["step", "Sensitivity step (percentage points)", "positive"]
+];
+
+function discountedValue(model, discount = model.discount, terminal = model.terminal) {
+  if (discount < 0 || terminal <= -100 || terminal >= discount) return null;
+  const discountFactor = 1 + discount / 100;
+  let annualCash = model.base;
+  let discountedFlows = 0;
+  let divisor = 1;
+  for (let period = 1; period <= model.years; period++) {
+    annualCash *= 1 + model.growth / 100;
+    divisor *= discountFactor;
+    discountedFlows += annualCash / divisor;
+  }
+  const terminalValue = annualCash * (1 + terminal / 100) * 100 / (discount - terminal);
+  const enterprise = discountedFlows + terminalValue / divisor;
+  const equity = enterprise - model.debt;
+  const perShare = equity / model.shares;
+  return [enterprise, equity, perShare].every(Number.isFinite) ? { enterprise, equity, perShare } : null;
+}
+
+function modelValidation(model) {
+  if (!nonempty(model.name) || !modelFields.every(([key]) => Number.isFinite(model[key]))) {
+    return "Enter a name and all model inputs.";
+  }
+  if (!Number.isInteger(model.years) || model.years < 1 || model.years > 30 || model.shares <= 0 || model.step <= 0) {
+    return "Use 1–30 forecast years, a positive share count, and a positive sensitivity step.";
+  }
+  if (model.growth <= -100 || model.terminal <= -100) return "Growth rates must be greater than −100%.";
+  if (model.discount < 0 || model.terminal >= model.discount) return "Enter a nonnegative discount rate greater than terminal growth.";
+  if (!discountedValue(model)) return "These inputs produce a value outside the supported numerical range.";
+  return "";
+}
+
+function modelEditor(company, model) {
+  const defaults = { years: 5, debt: 0, step: 1 };
+  openEditor({
+    title: model ? "Edit discounted cash flow model" : "Add discounted cash flow model",
+    description: "Enter cash flow, net debt, and diluted shares on the same scale. For example, pair currency amounts in millions with the share count in millions.",
+    grid: true,
+    fields: [
+      { key: "name", label: "Model name", required: true, value: model?.name },
+      { key: "currency", label: "Currency code (optional)", type: "currency", value: model?.currency },
+      ...modelFields.map(([key,label,type]) => ({ key,label,type,required:true,value:model?.[key] ?? defaults[key] }))
+    ],
+    save: values => {
+      const error = modelValidation(values);
+      if (error) throw new Error(error);
+      saveResearchItem(company, "models", model, values);
+    }
+  });
+}
+
+function sensitivityTable(model) {
+  const offsets = [-2, -1, 0, 1, 2];
+  const percentage = rate => displayNumber(rate) + "%";
+  return `<div class="sensitivity-scroll" tabindex="0" role="region" aria-label="Sensitivity table, scroll sideways for all columns">
+    <table class="sensitivity-table">
+      <caption>Estimated value per share by discount rate and terminal growth</caption>
+      <thead><tr><th scope="col">Discount rate</th>${offsets.map(step => '<th scope="col">Growth ' +
+        percentage(model.terminal + step * model.step) + '</th>').join("")}</tr></thead>
+      <tbody>${offsets.map(row => {
+        const discount = model.discount + row * model.step;
+        return '<tr><th scope="row">' + percentage(discount) + '</th>' + offsets.map(column => {
+          const value = discountedValue(model, discount, model.terminal + column * model.step);
+          return (row === 0 && column === 0 ? '<td class="base-case"><span class="sr-only">Base case. </span>' : '<td>') +
+            (value ? displayNumber(value.perShare) : '—<span class="sr-only"> Unavailable</span>') + '</td>';
+        }).join("") + '</tr>';
+      }).join("")}</tbody>
+    </table></div><p class="hint">A dash marks a rate pair outside the model’s valid range or a result outside the supported numerical range.</p>`;
+}
+
+function modelSummary(model, withSensitivity = true) {
+  const value = discountedValue(model);
+  const display = number => displayNumber(number) + (model.currency ? " " + escape(model.currency) : "");
+  return metricList([
+    ["Enterprise value", display(value?.enterprise)], ["Equity value", display(value?.equity)],
+    ["Estimated value per share", display(value?.perShare)]
+  ]) + '<dl class="facts">' + modelFields.map(([key, label]) =>
+    '<div><dt>' + escape(label) + '</dt><dd>' + displayNumber(model[key]) + '</dd></div>').join("") + '</dl>' +
+    (withSensitivity ? sensitivityTable(model) : "");
+}
+
+function renderModels(company) {
+  const models = researchList(company, "models");
+  return `<section class="section" aria-labelledby="models-title">
+    <div class="section-head"><h2 id="models-title">Discounted cash flow &amp; sensitivity</h2>${button("add-model", "+ Add model", "primary")}</div>
+    ${models.length ? '<div class="panel">' + models.map(model => `<article class="record">
+      <div class="record-actions"><h3>${escape(model.name)}</h3>${editableGroup("", "", model, "edit-model", "delete-model")}</div>
+      ${modelSummary(model)}
+    </article>`).join("") + '</div>' : '<div class="panel"><p class="section-empty">Enter a cash-flow forecast and see how the estimated value changes with different discount and terminal growth rates.</p></div>'}
+  </section>`;
+}
+
+let selectedBrief = null;
+
+function briefSnapshot(company) {
+  const { briefs, thesisHistory, ...research } = company.research;
+  return { ...company, research };
+}
+
+function saveBrief(company) {
+  openEditor({
+    title: "Save research brief",
+    description: "Save a dated copy of the current figures, research, checkpoints, sources, and valuations.",
+    fields: [{ key: "title", label: "Brief title", required: true, value: company.name + " research brief" }],
+    save: ({ title }) => {
+      const item = saveResearchItem(company, "briefs", null, { title, company: briefSnapshot(company) });
+      selectedBrief = item.id;
+    },
+    success: "Research brief saved."
+  });
+}
+
+function renderBrief(company) {
+  const history = researchList(company, "briefs");
+  const saved = history.find(item => item.id === selectedBrief);
+  const subject = saved?.company ?? company;
+  const data = subject.research;
+  const row = latest(subject);
+  const scenarios = researchList(subject, "scenarios");
+  const models = researchList(subject, "models");
+  const published = saved ? historyDateFormat.format(new Date(saved.updatedAt)) : formatDate(dateKey());
+  const scenarioValue = valuation(data);
+  const frozenTitle = saved?.title || subject.name + " research brief";
+  return `<div class="section-head brief-tools">
+      <label class="compact-field">Brief
+        <select id="brief-selection"><option value="">Current research</option>${[...history].reverse().map(item =>
+          '<option value="' + escape(item.id) + '"' + (saved?.id === item.id ? ' selected' : '') + '>' + escape(item.title + " · " +
+            historyDateFormat.format(new Date(item.updatedAt))) + '</option>').join("")}</select>
+      </label>
+      <div class="record-actions">
+        ${saved ? button("delete-brief", "Remove saved copy", "danger", saved.id) : button("save-brief", "Save dated copy")}
+        ${button("print-brief", "Print or save PDF", "primary")}
+      </div>
+    </div>
+    <article class="panel detail-panel research-brief" aria-label="Research brief">
+      <h2>${escape(frozenTitle)}</h2>
+      ${exampleSession ? '<p class="example-brief-note">Fictional example for practice</p>' : ""}
+      <p>${escape(published)}${subject.ticker ? " · " + escape(subject.ticker) : ""}</p>
+      <section><h3>Latest annual figures</h3>
+        ${row ? '<p>Fiscal year ' + row.year + ' · ' + escape(recordBasis(row)) + '</p><dl class="facts">' +
+          financialFields.map(([key,label]) => '<div><dt>' + escape(label) + '</dt><dd>' + displayNumber(row[key]) + '</dd></div>').join("") +
+          '</dl>' + metricList(ratios(row).map(([label, result]) => [label, ratioValue(result)])) + renderCashMetrics(row)
+          : '<p>No annual figures recorded.</p>'}
+      </section>
+      <section><h3>Investment thesis</h3>
+        ${noteFields.some(([key]) => data[key]) ? '<dl class="notes">' + noteFields.filter(([key]) => data[key]).map(([key,label]) =>
+          '<div><dt>' + escape(label) + '</dt><dd>' + escape(data[key]) + '</dd></div>').join("") + '</dl>' : '<p>No research notes recorded.</p>'}
+        ${data.review ? '<p class="sub">Next review · ' + formatDate(data.review) + '</p>' : ""}
+      </section>
+      <section><h3>Thesis checkpoints</h3>${renderCheckpoints(subject, false)}</section>
+      <section><h3>Valuation</h3>
+        ${metricList([
+          ["Estimated value · user-entered", displayNumber(data.estimate)],
+          ["Market price · user-entered", displayNumber(data.price)],
+          ["Percentage difference", ratioValue(scenarioValue.percent)]
+        ])}
+        ${scenarios.map(scenario => `<div class="brief-piece"><h4>${escape(scenario.name)}</h4>
+          <p>${formatDate(scenario.date)} · Estimated value ${displayNumber(scenario.estimate)}</p>
+          ${scenario.assumptions ? '<p class="preserve">' + escape(scenario.assumptions) + '</p>' : ""}</div>`).join("")}
+        ${models.map(model => '<div class="brief-piece"><h4>' + escape(model.name) + ' · Discounted cash flow</h4>' +
+          modelSummary(model, false) + '</div>').join("")}
+      </section>
+      <section><h3>Source references</h3>${renderSources(subject, researchList(subject, "sources"), false, "No source references recorded.")}</section>
+    </article>`;
+}
+
+function findResearchItem(company, key, itemId) {
+  return researchList(company, key).find(item => item.id === itemId);
+}
+
+function annualValueType(key) {
+  if (["capex", "cashBalance"].includes(key)) return "nonnegative";
+  if (key === "shares") return "positive";
+  return "number";
+}
+
+const provenance = { reported: "Reported", restated: "Restated", estimated: "Estimated" };
+const allocationFields = [
+  ["repayment", "Debt repaid"], ["dividends", "Dividends paid"],
+  ["buybacks", "Share buybacks"], ["issued", "New shares issued"], ["acquisitions", "Cash spent on acquisitions"]
+];
+const journalStates = { research: "Still researching", waiting: "Waiting for evidence", setAside: "Set aside" };
+const crossMetrics = { earnings: "Earnings per diluted share", cash: "Free cash flow per diluted share" };
+const debtRates = { fixed: "Fixed", variable: "Variable", mixed: "Mixed", unknown: "Unspecified" };
+const reviewStates = new Set();
+let reviewYear = null;
+let allocationYear = null;
+
+function disclosure(key, label, body) {
+  return `<details class="panel review-disclosure" data-disclosure="${key}"${reviewStates.has(key) ? " open" : ""}>
+    <summary>${escape(label)}</summary><div class="disclosure-content">${body}</div>
+  </details>`;
+}
+
+function annualValue(row, key) {
+  return key === "free" ? cashMetrics(row).free : row[key];
+}
+
+function metricBasis(row, key) {
+  if (key === "shares") return row.shareScale ? "shares" : "";
+  return row.currency && row.scale ? row.currency : "";
+}
+
+function comparableYearValues(current, previous, key) {
+  const now = annualValue(current, key);
+  const before = annualValue(previous, key);
+  if (!Number.isFinite(now) || !Number.isFinite(before)) return { reason: "Missing figure" };
+  const basis = metricBasis(current, key);
+  if (!basis || basis !== metricBasis(previous, key)) return { reason: "Check currency or units" };
+  const scaleKey = key === "shares" ? "shareScale" : "scale";
+  const normalized = before * (scales[previous[scaleKey]] / scales[current[scaleKey]]);
+  if (!Number.isFinite(normalized)) return { reason: "Outside supported range" };
+  return { now, before: normalized };
+}
+
+function yearChange(current, previous, key) {
+  const pair = comparableYearValues(current, previous, key);
+  if (pair.reason) return pair.reason;
+  const delta = pair.now - pair.before;
+  if (!Number.isFinite(delta)) return "Outside supported range";
+  const magnitude = pair.before > 0 ? delta / pair.before * 100 : NaN;
+  const sign = delta > 0 ? "+" : "";
+  return Number.isFinite(magnitude) ? sign + displayNumber(magnitude) + "%" : sign + displayNumber(delta);
+}
+
+function displayedYearValue(row, key) {
+  const value = annualValue(row, key);
+  const scale = key === "shares" ? row.shareScale : row.scale;
+  if (!Number.isFinite(value)) return "—";
+  const parts = key === "shares" ? [scale] : [row.currency, scale];
+  return displayNumber(value) + (parts.some(Boolean) ? '<span class="sub">' +
+    escape(parts.filter(Boolean).join(" · ")) + '</span>' : "");
+}
+
+function yearReviewTable(current, previous) {
+  const choices = [["sales", "Net sales"], ["income", "Net income"], ["free", "Free cash flow"], ["shares", "Diluted share count"]];
+  const headers = [String(previous.year), String(current.year), "Change"];
+  return `<table class="responsive-table review-table" aria-label="Financial changes across fiscal years">
+    <thead><tr><th scope="col">Measure</th>${headers.map(label => '<th scope="col">' + label + '</th>').join("")}</tr></thead>
+    <tbody>${choices.map(([key,label]) => `<tr><th scope="row">${label}</th>
+      <td data-label="${previous.year}">${displayedYearValue(previous,key)}</td><td data-label="${current.year}">${displayedYearValue(current,key)}</td>
+      <td data-label="Change">${escape(yearChange(current,previous,key))}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function earlierRecord(records, year) {
+  return records.reduce((prior, row) => row.year < year && (!prior || row.year > prior.year) ? row : prior, null);
+}
+
+function inspectRecord(records, row) {
+  const flags = [];
+  const previous = earlierRecord(records, row.year);
+  const hasMoney = financialFields.some(([key]) => key !== "shares" && key !== "market" && Number.isFinite(row[key]));
+  if (hasMoney && (!row.currency || !row.scale)) {
+    flags.push("Enter the reporting currency and units to compare these figures across years.");
+  }
+  if (Number.isFinite(row.shares) && !row.shareScale) flags.push("Enter the share-count units to compare the number of shares across years.");
+  if (!previous) return flags;
+  if (row.year !== previous.year + 1) {
+    flags.push("There are missing reporting years between " + previous.year + " and " + row.year + ".");
+  }
+  if (previous.currency && row.currency && previous.currency !== row.currency) {
+    flags.push("Reporting currency changed from " + previous.currency + " to " + row.currency + ".");
+  }
+  if (previous.scale && row.scale && previous.scale !== row.scale) {
+    flags.push("Statement units changed from " + previous.scale + " to " + row.scale + ".");
+  }
+  if (previous.shareScale && row.shareScale && previous.shareScale !== row.shareScale) {
+    flags.push("Share-count units changed from " + previous.shareScale + " to " + row.shareScale + ".");
+  }
+  const monitored = financialFields.filter(([key]) => !["market", "cashBalance"].includes(key));
+  const large = [];
+  for (const [key,label] of monitored) {
+    const values = comparableYearValues(row, previous, key);
+    if (values.reason) continue;
+    const { now, before } = values;
+    if (before !== 0 && Math.abs((now - before) / before) >= .5) large.push(label);
+  }
+  if (large.length) flags.push(large.join(", ") + " changed by at least 50% since " + previous.year + ".");
+  return flags;
+}
+
+function preserveProvenance(row, next) {
+  if (!row?.quality) return next;
+  const fields = Object.fromEntries(Object.entries(row.quality.fields).filter(([key]) => row[key] === next[key] &&
+    (key === "shares" ? row.shareScale === next.shareScale : row.currency === next.currency &&
+      (key === "market" || row.scale === next.scale))));
+  return { ...next, quality: { ...row.quality, fields } };
+}
+
+function qualityEditor(company, row) {
+  const measures = financialFields.filter(([key]) => Number.isFinite(row[key]));
+  const quality = row.quality ?? { fields: {} };
+  openEditor({
+    title: "Mark figures for " + row.year,
+    description: "Mark how each figure was obtained and note any changes in how the company reported its numbers.",
+    grid: true,
+    fields: [
+      ...measures.map(([key,label]) => ({ key, label, type: "choice",
+        options: [["", "Unmarked"], ...Object.entries(provenance)], value: quality.fields[key] })),
+      { key: "note", label: "Reporting notes (optional)", type: "textarea", value: quality.note }
+    ],
+    save: values => {
+      const { note, ...statuses } = values;
+      const fields = Object.fromEntries(Object.entries(statuses).filter(([,status]) => status));
+      replaceCompany(company, { records: company.records.map(item => item.id === row.id
+        ? { ...item, quality: { fields, note }, updatedAt: new Date().toISOString() } : item) });
+    }
+  });
+}
+
+function renderDataChecks(company) {
+  if (!company.records.length) return "<p>Add an annual record to check its figures.</p>";
+  return '<div class="review-listing">' + [...company.records].sort((a,b) => b.year - a.year).map(row => {
+    const flags = inspectRecord(company.records, row);
+    const tags = financialFields.filter(([key]) => row.quality?.fields[key])
+      .map(([key,label]) => '<span class="badge">' + escape(label + " · " + provenance[row.quality.fields[key]]) + '</span>');
+    return `<article>
+      <div class="record-actions"><h3>${row.year}</h3>${button("mark-quality", row.quality ? "Edit figure labels" : "Mark figures", "", row.id)}</div>
+      ${flags.length ? '<ul class="check-list">' + flags.map(flag => '<li>' + escape(flag) + '</li>').join("") + '</ul>' : '<p class="hint">No checks flagged.</p>'}
+      ${tags.length ? '<div class="tag-list">' + tags.join("") + '</div>' : ""}
+      ${row.quality?.note ? '<p class="preserve">' + escape(row.quality.note) + '</p>' : ""}
+    </article>`;
+  }).join("") + '</div>';
+}
+
+function renderBriefComparison(company) {
+  const saved = [...researchList(company, "briefs")].sort((a,b) => b.updatedAt.localeCompare(a.updatedAt))[0];
+  if (!saved) return '<p class="hint">Save a dated copy in Brief to revisit the assumptions you had at the time.</p>';
+  const old = saved.company.research;
+  const current = company.research;
+  const oldModels = researchList(saved.company, "models");
+  const oldScenarios = researchList(saved.company, "scenarios");
+  const amount = profile => Number.isFinite(profile.estimate) ? displayNumber(profile.estimate) : "—";
+  const note = thesis => escape(thesis) || "No thesis recorded.";
+  return `<div class="section-head brief-baseline">
+    <div><h3>Last saved brief</h3><p class="sub">${escape(saved.title)} · ${historyDateFormat.format(new Date(saved.updatedAt))}</p></div>
+    ${button("open-saved-brief", "Open brief", "", saved.id)}
+  </div>
+  ${disclosure("previous-brief", "Compare with the saved brief", `
+    <div class="brief-compare-grid">
+      <div><h4>Saved thesis</h4><p class="preserve">${note(old.thesis)}</p></div>
+      <div><h4>Current thesis</h4><p class="preserve">${note(current.thesis)}</p></div>
+      <div><h4>Saved estimate</h4><p>${amount(old)}</p></div>
+      <div><h4>Current estimate</h4><p>${amount(current)}</p></div>
+    </div>
+    ${oldScenarios.length ? '<h4>Saved scenarios</h4><ul class="check-list">' + oldScenarios.map(scenario =>
+      '<li>' + escape(scenario.name) + ' · ' + displayNumber(scenario.estimate) +
+      (scenario.assumptions ? '<p class="preserve">' + escape(scenario.assumptions) + '</p>' : '') + '</li>').join("") + '</ul>' : ''}
+    ${oldModels.length ? '<h4>Saved cash-flow assumptions</h4><ul class="check-list">' + oldModels.map(model =>
+      '<li>' + escape(model.name) + ' · ' + displayNumber(model.growth) + '% annual growth, ' +
+      displayNumber(model.discount) + '% discount rate, ' + displayNumber(model.terminal) + '% terminal growth</li>').join("") + '</ul>' : ''}
+  `)}`;
+}
+
+function renderAnnualReview(company) {
+  const records = [...company.records].sort((a,b) => b.year - a.year);
+  const current = records.find(row => row.year === reviewYear) ?? records[0];
+  const previous = current && earlierRecord(records, current.year);
+  const flagged = records.filter(row => inspectRecord(records, row).length).length;
+  const debt = researchList(company, "debt");
+  const journal = researchList(company, "decisions");
+  return `<section class="panel detail-panel">
+    <div class="section-head"><div><h2>Year-over-year review</h2>
+    ${previous ? '<p class="hint">Fiscal ' + current.year + ' compared with ' + previous.year + '.</p>' : ""}</div>
+    ${records.length > 2 ? '<label class="compact-field">Fiscal year <select id="review-year">' +
+      records.slice(0, -1).map(row => '<option' + (row.year === current?.year ? ' selected' : '') + '>' + row.year + '</option>').join("") +
+      '</select></label>' : ""}</div>
+    ${previous ? yearReviewTable(current,previous) + '<p class="hint">Changes use a percentage when the earlier value is above zero and a difference in units otherwise.</p>'
+      : '<p>Add two annual records to see what changed across years.</p>'}
+    ${renderBriefComparison(company)}
+  </section>
+  <div class="stack review-sections">
+    ${disclosure("data-checks", flagged ? "Data checks · " + flagged + (flagged === 1 ? " year flagged" : " years flagged") : "Data checks", renderDataChecks(company))}
+    ${disclosure("allocation", "Capital allocation", renderAllocation(company, records))}
+    ${disclosure("debt", "Debt due by year" + (debt.length ? " · " + debt.length : ""), renderDebt(company))}
+    ${disclosure("journal", "Research decision journal" + (journal.length ? " · " + journal.length : ""), renderJournal(company))}
+  </div>`;
+}
+
+function renderAllocation(company, records) {
+  if (!records.length) return "<p>Add an annual record to record how the company used its cash.</p>";
+  const row = records.find(item => item.year === allocationYear) ?? records[0];
+  const previous = earlierRecord(records, row.year);
+  const allocation = row.allocation ?? {};
+  const basis = row.allocation ? allocation : row;
+  const present = allocationFields.some(([key]) => Number.isFinite(allocation[key]));
+  return `<div class="section-head">
+    <label class="compact-field">Fiscal year <select id="allocation-year">${records.map(item =>
+      '<option' + (item.year === row.year ? " selected" : "") + '>' + item.year + '</option>').join("")}</select></label>
+    ${button("edit-allocation", present ? "Edit allocation" : "Add allocation", "primary", row.id)}
+  </div>
+  <p class="hint">Cash amounts · ${escape(recordBasis(basis))}. New shares issued · ${escape(basis.shareScale || "Units unspecified")}. Use the year’s weighted average for diluted shares when entering annual figures.</p>
+  ${present ? '<dl class="facts">' + allocationFields.map(([key,label]) =>
+    '<div><dt>' + label + '</dt><dd>' + displayNumber(allocation[key]) + '</dd></div>').join("") + '</dl>' :
+    '<p class="section-empty">No allocation figures saved for ' + row.year + '.</p>'}
+  ${previous ? '<p class="allocation-change">Diluted share count change since ' + previous.year + ' · ' +
+    escape(yearChange(row,previous,"shares")) + '</p>' : ""}
+  ${allocation.note ? '<p class="preserve">' + escape(allocation.note) + '</p>' : ""}`;
+}
+
+function allocationEditor(company, row) {
+  openEditor({
+    title: "Capital allocation for " + row.year,
+    description: "Enter cash outflows as positive amounts. Use the units shown in the company’s report for cash and for shares.",
+    grid: true,
+    fields: [
+      ...allocationFields.map(([key,label]) => ({ key, label, type: "nonnegative", value: row.allocation?.[key] })),
+      { key: "currency", label: "Currency code (optional)", type: "currency", value: row.allocation ? row.allocation.currency : row.currency },
+      { key: "scale", label: "Cash units (optional)", type: "scale", value: row.allocation ? row.allocation.scale : row.scale },
+      { key: "shareScale", label: "Share-count units (optional)", type: "scale", value: row.allocation ? row.allocation.shareScale : row.shareScale },
+      { key: "note", label: "Source or notes (optional)", type: "textarea", value: row.allocation?.note }
+    ],
+    save: values => replaceCompany(company, { records: company.records.map(item => item.id === row.id
+      ? { ...item, allocation: values, updatedAt: new Date().toISOString() } : item) })
+  });
+}
+
+function renderDebt(company) {
+  const debts = [...researchList(company, "debt")].sort((a,b) => a.year - b.year || a.name.localeCompare(b.name));
+  const groups = new Map();
+  for (const item of debts) {
+    const key = item.year + "-" + item.currency;
+    const current = groups.get(key) ?? { year: item.year, currency: item.currency, amount: 0 };
+    current.amount += item.amount * scales[item.scale];
+    groups.set(key, current);
+  }
+  const row = latest(company);
+  const currencies = new Set(debts.map(item => item.currency));
+  const context = row?.currency && row.scale && currencies.has(row.currency) &&
+    [row.cashBalance, row.cashFlow].some(Number.isFinite)
+    ? '<p class="hint">Fiscal ' + row.year + ' · ' + escape(row.currency) + ' currency units. Cash at year end ' +
+      displayNumber(Number.isFinite(row.cashBalance) ? row.cashBalance * scales[row.scale] : NaN) +
+      ' · Operating cash flow ' + displayNumber(Number.isFinite(row.cashFlow) ? row.cashFlow * scales[row.scale] : NaN) + '.</p>'
+    : '<p class="hint">Add cash or operating cash flow in the latest annual record with matching currency and known units to show it here.</p>';
+  return `<div class="section-head"><p>Financial obligations you enter, grouped by the year they come due.</p>
+    ${button("add-debt", "+ Add debt", "primary")}</div>
+    ${debts.length ? `<div class="table-clamp"><table class="debt-totals" aria-label="Debt totals by maturity year and currency">
+      <thead><tr><th scope="col">Due year</th><th scope="col">Currency</th><th scope="col">Amount due in currency units</th></tr></thead>
+      <tbody>${[...groups.values()].map(group => '<tr><th scope="row">' + group.year + '</th><td>' +
+        escape(group.currency) + '</td><td>' + displayNumber(group.amount) + '</td></tr>').join("")}</tbody>
+    </table></div>
+    ${context}<p class="hint">Cash and operating cash flow provide context from the annual record. Payments and refinancing need their own review.</p>
+    <div class="review-listing">${debts.map(item => `<article>
+      <div class="record-actions"><div><h3>${escape(item.name)}</h3>
+        <p class="sub">Due ${item.year} · ${displayNumber(item.amount)} ${escape(item.currency)} · ${escape(item.scale)}</p></div>
+        ${editableGroup("", "", item, "edit-debt", "delete-debt")}
+      </div>
+      <p class="hint">Rate type · ${debtRates[item.rateType]}${Number.isFinite(item.rate) ? " · " + displayNumber(item.rate) + "%" : ""}</p>
+      ${item.note ? '<p class="preserve">' + escape(item.note) + '</p>' : ""}
+    </article>`).join("")}</div>` : "<p>No debt maturities saved.</p>"}`;
+}
+
+function debtEditor(company, item) {
+  const record = latest(company);
+  const currencies = record?.currency || "";
+  openEditor({
+    title: item ? "Edit debt maturity" : "Add debt maturity",
+    description: "Record an amount due in one year. Enter separate amounts if a loan is repaid across several years.",
+    grid: true,
+    fields: [
+      { key: "name", label: "Debt name", required: true, value: item?.name },
+      { key: "year", label: "Due year", type: "year", required: true, value: item ? String(item.year).padStart(4,"0") : "" },
+      { key: "amount", label: "Amount due", type: "positive", required: true, value: item?.amount },
+      { key: "currency", label: "Currency code", type: "currency", required: true, value: item?.currency ?? currencies },
+      { key: "scale", label: "Amount units", type: "scale", required: true, value: item?.scale ?? record?.scale ?? "units" },
+      { key: "rateType", label: "Interest rate type", type: "choice", options: Object.entries(debtRates), value: item?.rateType ?? "unknown" },
+      { key: "rate", label: "Interest rate (%) (optional)", type: "nonnegative", value: item?.rate },
+      { key: "note", label: "Source or notes (optional)", type: "textarea", value: item?.note }
+    ],
+    save: values => {
+      if (!Number.isFinite(values.amount * scales[values.scale])) throw new Error("Enter an amount within the supported range.");
+      saveResearchItem(company, "debt", item, values);
+    }
+  });
+}
+
+function renderJournal(company) {
+  const entries = [...researchList(company, "decisions")].sort((a,b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
+  return `<div class="section-head"><p>Keep a dated record of what you decided about your research and why.</p>
+    ${button("add-decision", "+ Add entry", "primary")}</div>
+    ${entries.length ? '<div class="review-listing">' + entries.map(entry => {
+      const brief = researchList(company,"briefs").find(item => item.id === entry.briefId);
+      return `<article>
+        <div class="record-actions"><div><h3>${journalStates[entry.state]}</h3><p class="sub">${formatDate(entry.date)}</p></div>
+          ${editableGroup("", "", entry, "edit-decision", "delete-decision")}</div>
+        <p class="preserve">${escape(entry.reason)}</p>
+        ${brief ? button("open-saved-brief", "Open linked brief", "", brief.id)
+          : entry.briefTitle ? '<p class="hint">Previously linked brief · ' + escape(entry.briefTitle) + '</p>' : ""}
+      </article>`;
+    }).join("") + '</div>' : '<p>No journal entries saved.</p>'}`;
+}
+
+function decisionEditor(company, entry) {
+  const saved = researchList(company, "briefs");
+  const options = [["", "No brief"], ...saved.map(brief => [brief.id, brief.title + " · " + historyDateFormat.format(new Date(brief.updatedAt))])];
+  if (entry?.briefId && !saved.some(brief => brief.id === entry.briefId)) {
+    options.push([entry.briefId, "Previously linked · " + entry.briefTitle]);
+  }
+  openEditor({
+    title: entry ? "Edit journal entry" : "Add journal entry",
+    fields: [
+      { key: "date", label: "Entry date", type: "date", required: true, value: entry?.date ?? dateKey() },
+      { key: "state", label: "Research decision", type: "choice", options: Object.entries(journalStates), value: entry?.state ?? "research" },
+      { key: "reason", label: "Why did you make this decision?", type: "textarea", required: true, value: entry?.reason },
+      { key: "briefId", label: "Link a saved brief (optional)", type: "choice", options, value: entry?.briefId }
+    ],
+    save: values => saveResearchItem(company, "decisions", entry, {
+      ...values,
+      briefTitle: values.briefId
+        ? saved.find(brief => brief.id === values.briefId)?.title ?? entry?.briefTitle ?? null : null
+    })
+  });
+}
+
+function crossCheckRange(item) {
+  const low = item.amount * item.low;
+  const high = item.amount * item.high;
+  return Number.isFinite(low) && Number.isFinite(high) ? { low, high } : null;
+}
+
+function crossCheckValid(item) {
+  return nonempty(item.name) && Object.hasOwn(crossMetrics, item.basis) &&
+    [item.amount, item.low, item.high].every(value => Number.isFinite(value) && value > 0) &&
+    item.high >= item.low && Boolean(crossCheckRange(item));
+}
+
+function renderCrossChecks(company) {
+  const checks = researchList(company, "checks");
+  const models = researchList(company, "models");
+  return disclosure("cross-checks", "Valuation cross-check" + (checks.length ? " · " + checks.length : ""), `
+    <div class="section-head"><p>Try a range of multiples against earnings or free cash flow per diluted share.</p>
+      ${button("add-cross-check", "+ Add cross-check", "primary")}
+    </div>
+    ${checks.length ? '<div class="review-listing">' + checks.map(item => {
+      const range = crossCheckRange(item);
+      const basis = escape(crossMetrics[item.basis]);
+      const sameCurrency = models.filter(model => model.currency && model.currency === item.currency);
+      return `<article>
+        <div class="record-actions"><h3>${escape(item.name)}</h3>${editableGroup("", "", item, "edit-cross-check", "delete-cross-check")}</div>
+        ${metricList([
+          ["Low estimate per share", displayNumber(range.low) + " " + escape(item.currency)],
+          ["High estimate per share", displayNumber(range.high) + " " + escape(item.currency)]
+        ])}
+        <p class="hint">${basis} · ${displayNumber(item.amount)} ${escape(item.currency)} · ${displayNumber(item.low)}× to ${displayNumber(item.high)}×
+          ${item.year ? " · Fiscal " + item.year : ""}</p>
+        ${sameCurrency.length ? '<div class="cross-models"><h4>Saved cash-flow estimates per share</h4><ul class="check-list">' +
+          sameCurrency.map(model => '<li>' + escape(model.name) + ' · ' +
+            displayNumber(discountedValue(model)?.perShare) + ' ' + escape(item.currency) + '</li>').join("") + '</ul></div>' :
+          '<p class="hint">Save a discounted cash flow model in ' + escape(item.currency) + ' to compare the two estimates here.</p>'}
+        ${item.note ? '<p class="preserve">' + escape(item.note) + '</p>' : ""}
+      </article>`;
+    }).join("") + '</div>' : '<p>No valuation cross-checks saved.</p>'}
+  `);
+}
+
+function crossCheckEditor(company, item) {
+  const row = latest(company);
+  const metrics = row ? cashMetrics(row) : {};
+  const recent = row && [metrics.eps, metrics.freePerShare].some(Number.isFinite)
+    ? " Latest entered figures for " + row.year + ": earnings per share " +
+      displayNumber(metrics.eps) + ", free cash flow per share " + displayNumber(metrics.freePerShare) +
+      (row.currency ? " " + row.currency + "." : ".") : "";
+  openEditor({
+    title: item ? "Edit valuation cross-check" : "Add valuation cross-check",
+    description: "Enter a positive per-share figure and the low and high multiples you want to compare." + recent,
+    grid: true,
+    fields: [
+      { key: "name", label: "Cross-check name", required: true, value: item?.name },
+      { key: "basis", label: "Measure", type: "choice", options: Object.entries(crossMetrics), value: item?.basis ?? "earnings" },
+      { key: "amount", label: "Amount per diluted share", type: "positive", required: true, value: item?.amount },
+      { key: "currency", label: "Currency code", type: "currency", required: true, value: item?.currency ?? row?.currency },
+      { key: "low", label: "Low multiple", type: "positive", required: true, value: item?.low },
+      { key: "high", label: "High multiple", type: "positive", required: true, value: item?.high },
+      { key: "year", label: "Figure’s fiscal year (optional)", type: "year", value: item?.year ? String(item.year).padStart(4,"0") : "" },
+      { key: "note", label: "Assumptions or notes (optional)", type: "textarea", value: item?.note }
+    ],
+    save: values => {
+      if (values.high < values.low) throw new Error("Enter a high multiple equal to or greater than the low multiple.");
+      if (!crossCheckValid(values)) throw new Error("Check the inputs. The cross-check must produce a value within the supported range.");
+      saveResearchItem(company, "checks", item, values);
+    }
+  });
+}
+
+function isAdditionalAnnualField(key) {
+  return key === "cashBalance" || cashFlowFields.some(([name]) => key === name);
+}
+
+function previewCSVChecks(existing, additions, updates) {
+  const replacements = new Map(updates.map(row => [row.year, row]));
+  const projected = [...existing.map(row => ({ ...row, ...replacements.get(row.year) })), ...additions];
+  const incoming = new Set([...additions, ...updates].map(row => row.year));
+  const flagged = projected.filter(row => incoming.has(row.year))
+    .map(row => ({ year: row.year, notes: inspectRecord(projected, row) })).filter(row => row.notes.length);
+  return flagged.length ? `<details class="form-disclosure"><summary>Check before importing · ${flagged.length} ${flagged.length === 1 ? "year" : "years"}</summary>
+    <ul class="check-list">${flagged.map(row => '<li>' + row.year + ' · ' + escape(row.notes.join(" ")) + '</li>').join("")}</ul>
+  </details>` : "";
+}
+
+function fictionalWorkspace() {
+  const companyId = "example-candlewing";
+  const companyName = "Candlewing Toolworks";
+  const date = "2026-03-18T16:00:00Z";
+  const priorDate = "2025-03-20T16:00:00Z";
+  const annualRecord = (year, values) => ({
+    id: "example-year-" + year, companyId, year, currency: "USD", scale: "millions",
+    shareScale: "millions", updatedAt: date, ...values
+  });
+  const records = [
+    annualRecord(2023, { sales: 103, income: 10, equity: 49, liabilities: 43, cashFlow: 14, capex: 6, shares: 11, cashBalance: 10 }),
+    annualRecord(2024, { sales: 120, income: 12, equity: 56, liabilities: 47, cashFlow: 17, capex: 7, shares: 12, cashBalance: 13 }),
+    annualRecord(2025, {
+      sales: 132, income: 15, equity: 64, liabilities: 49, cashFlow: 21, capex: 9, shares: 13, cashBalance: 16,
+      quality: { fields: { sales: "reported", income: "reported", cashFlow: "reported" }, note: "Practice labels for the fictional annual report." },
+      allocation: { repayment: 3, dividends: 2, buybacks: 1.5, issued: 1.2, acquisitions: 0,
+        currency: "USD", scale: "millions", shareScale: "millions" }
+    })
+  ];
+  const olderThesis = "Repair-part sales could make cash flow steadier, but the size of that business is still unclear.";
+  const company = {
+    id: companyId, name: companyName, ticker: "", archived: false, createdAt: priorDate, updatedAt: date, records,
+    research: {
+      id: "example-research", companyId, updatedAt: date,
+      overview: "Fictional company that makes hand tools and sells replacement parts to repair shops.",
+      competence: "The products are easy to understand. We still need to know how much profit comes from selling spare parts.",
+      advantage: "Shops can keep using installed tools by replacing a worn part. Check whether parts orders keep growing when sales of new tools slow.",
+      thesis: "Repeat orders for repair parts could support cash flow. The newest figures show more cash overall, and the next review should check how much of that improvement reached each share.",
+      review: "2027-03-31", estimate: 9, price: 8,
+      thesisHistory: [
+        { id: "example-thesis-2024", thesis: olderThesis, savedAt: priorDate },
+        { id: "example-thesis-2025", thesis: "Repair parts may help cash flow. Check what the increase in shares means for each owner.", savedAt: date }
+      ],
+      sources: [{
+        id: "example-source", title: "Candlewing practice annual report", recordId: "example-year-2025",
+        year: 2025, metric: "cashFlow", reference: "Fictional FY2025 teaching example", page: "Cash flow statement",
+        excerpt: "Cash from running the business increased from $17 million to $21 million.", updatedAt: date
+      }],
+      checkpoints: [{
+        id: "example-checkpoint", name: "Check repeat orders for repair parts", expectation: "Repair shops keep reordering parts at roughly the same rate.",
+        threshold: "A clear drop in repeat orders would weaken the idea that parts sales provide steady cash.",
+        due: "2027-03-31", status: "unresolved", explanation: null, reviews: [], updatedAt: date
+      }],
+      scenarios: [
+        { id: "example-lower", name: "Less repeat business", estimate: 6, date: "2026-03-18", assumptions: "Shops replace their tools with cheaper alternatives.", updatedAt: date },
+        { id: "example-steady", name: "Steady repeat business", estimate: 9, date: "2026-03-18", assumptions: "Part orders hold steady and the company keeps its costs in check.", updatedAt: date },
+        { id: "example-higher", name: "More repeat business", estimate: 12, date: "2026-03-18", assumptions: "More repair shops adopt the tools and reorder parts.", updatedAt: date }
+      ],
+      models: [{
+        id: "example-model", name: "Steady repeat business", currency: "USD", base: 12, years: 5,
+        growth: 3, discount: 11, terminal: 2, debt: 5, shares: 13, step: 1, updatedAt: date
+      }],
+      checks: [{
+        id: "example-cross-check", name: "Profit per share check", basis: "earnings", amount: 15 / 13,
+        currency: "USD", low: 6, high: 9, year: 2025, note: "A practice range for this fictional company.", updatedAt: date
+      }],
+      debt: [{
+        id: "example-debt", name: "Equipment loan", year: 2028, amount: 8, currency: "USD",
+        scale: "millions", rateType: "fixed", rate: 5, note: "Fictional loan for practice.", updatedAt: date
+      }],
+      decisions: [{
+        id: "example-decision", date: "2026-03-18", state: "waiting",
+        reason: "Check how many repair shops reorder parts and whether cash flow per share keeps improving.",
+        briefId: "example-brief", briefTitle: "2024 practice brief", updatedAt: date
+      }]
+    }
+  };
+  const prior = {
+    ...company, updatedAt: priorDate,
+    records: records.slice(0, 2).map(row => ({ ...row, updatedAt: priorDate })),
+    research: {
+      id: company.research.id, companyId, updatedAt: priorDate, thesis: olderThesis,
+      estimate: 8, price: 7,
+      scenarios: [{ id: "example-older-scenario", name: "Steady repair business", estimate: 8,
+        date: "2025-03-20", assumptions: "Repeat orders stay steady as new tool sales slow.", updatedAt: priorDate }]
+    }
+  };
+  company.research.briefs = [{ id: "example-brief", title: "2024 practice brief", updatedAt: priorDate, company: prior }];
+  return [company];
+}
+
+function openExample() {
+  exampleSession = { query, sort, scope, compared, compareYear, trendMetric };
+  query = "";
+  sort = "name";
+  scope = "active";
+  compared = new Set();
+  compareYear = null;
+  trendMetric = "sales";
+  companies = fictionalWorkspace();
+  storageMessage("");
+  toast.textContent = "";
+  go("company", companies[0].id, false);
+  tab = "review";
+  render();
+  window.scrollTo(0, 0);
+  document.getElementById("title")?.focus({ preventScroll: true });
+}
+
+function leaveExample() {
+  if (!exampleSession) return;
+  ({ query, sort, scope, compared, compareYear, trendMetric } = exampleSession);
+  exampleSession = null;
+  companies = [];
+  toast.textContent = "";
+  readStorage();
+  go("settings");
+}
+
+function renderExampleBanner() {
+  const banner = document.getElementById("example-banner");
+  banner.hidden = !exampleSession;
+  if (!exampleSession) return;
+  if (!banner.hasChildNodes()) {
+    banner.innerHTML = '<div><strong>Fictional example</strong><p>Explore these practice records. Changes last until you leave the example or reload.</p></div>' +
+      button("leave-example", "Back to my workspace");
+  }
+}
+
+readStorage();
+render();
+</script>
+</body>
+</html>

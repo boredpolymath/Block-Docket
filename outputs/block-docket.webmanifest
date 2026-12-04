@@ -1,0 +1,20 @@
+{
+  "name": "Block Docket",
+  "short_name": "Block Docket",
+  "description": "Crypto asset and token sale research",
+  "display": "standalone",
+  "background_color": "#eae2d8",
+  "theme_color": "#a8420b",
+  "icons": [
+    {
+      "src": "block-docket-icons/block-token-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "block-docket-icons/block-token-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

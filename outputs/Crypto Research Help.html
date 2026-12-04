@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Crypto Research Help</title>
+<style>
+:root{--green:#352898;--text:#333b55;--muted:#505a76;--line:#e0e4f0;--wash:#f1f3ff}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fc;color:var(--text);font:16px/1.55 "Helvetica Neue",Arial,sans-serif}
+a{color:var(--green);text-underline-offset:3px}
+a:focus-visible{outline:2px solid #4b3bd8;outline-offset:4px}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main,footer{width:min(100% - 40px,1080px);margin:auto}
+header>div{min-height:60px;display:flex;align-items:center;gap:20px;justify-content:space-between}
+header a{font-weight:600}
+header span{font-size:14px;color:var(--muted)}
+main{padding:32px 0 16px}
+h1,h2,h3{color:var(--green);line-height:1.13;letter-spacing:-.035em;margin:0}
+h1{color:#171b37;font-weight:300;font-size:clamp(36px,6vw,54px);max-width:710px}
+h2{font-size:clamp(25px,4vw,32px);font-weight:550;margin-bottom:12px}
+h3{font-size:19px;margin:18px 0 7px}
+p{margin:0 0 12px}
+.hero{background:linear-gradient(112deg,#fff,#e9eaff);border:1px solid #dfe0f7;border-radius:19px;padding:36px 40px}
+.hero p{max-width:660px;color:#535b76;margin:14px 0 0}
+.hero .purpose{font-size:14px}
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;margin-top:24px}
+.contents{align-self:start;position:sticky;top:20px;border:1px solid var(--line);background:white;padding:16px;font-size:14px}
+.contents strong{color:var(--green)}
+.contents ul{list-style:none;padding:0;margin:8px 0 0}
+.contents a{display:block;padding:4px 0;text-decoration:none}
+.contents a:hover{text-decoration:underline}
+article{min-width:0}
+section{background:white;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:16px;scroll-margin-top:20px}
+section>:last-child{margin-bottom:0}
+ul,ol{padding-left:23px;margin:8px 0 12px}
+li+li{margin-top:5px}
+.reading{font-size:14px;color:var(--muted)}
+.metrics{margin:12px 0;display:grid;gap:8px}
+.metrics>div{padding:10px 12px;background:var(--wash)}
+dt{font-weight:650;color:var(--green)}
+dd{margin:3px 0 0}
+table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 6px;overflow-wrap:anywhere}
+th{background:var(--wash);font-size:14px;color:var(--green)}
+details{margin-top:14px;padding:12px;background:var(--wash)}
+summary{cursor:pointer;color:var(--green);font-weight:650}
+summary:focus-visible{outline:2px solid #4b3bd8;outline-offset:4px}
+details p{margin:10px 0 0}
+footer{padding:14px 0 28px;border-top:1px solid var(--line);font-size:14px}
+@media(max-width:700px){.layout{grid-template-columns:1fr;gap:16px}.contents{position:static}.contents ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:2px 12px}.contents li{margin:0}}
+@media(max-width:430px){header>div,main,footer{width:calc(100% - 28px)}main{padding-top:20px}.hero,section{padding:18px}.hero p{margin-top:10px}th,td{padding-inline:4px}}
+@media print{header,footer,.contents{display:none}main{width:100%;padding:0}.layout{display:block}.hero{background:white;padding:0 0 16px}.hero h1,.hero p{color:var(--green)}section{padding:12px}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<header><div><a id="dashboard-link" href="Crypto%20Research%20Dashboard.html">← Back to dashboard</a><span>Help</span></div></header>
+<main>
+  <div class="hero">
+    <h1>Researching a crypto asset</h1>
+    <p>Start with what people use the token for, what holding it gives you, and what might change your view.</p>
+    <p class="purpose">This guide is for learning. It does not tell you what to buy, sell, or hold.</p>
+  </div>
+  <div class="layout">
+    <nav class="contents" aria-label="On this page"><strong>On this page</strong><ul>
+      <li><a href="#start">Get started</a></li>
+      <li><a href="#rights">Follow the fees</a></li>
+      <li><a href="#supply">Check the supply</a></li>
+      <li><a href="#metrics">Enter monthly figures</a></li>
+      <li><a href="#ico">Research a token sale</a></li>
+      <li><a href="#scenarios">Try a scenario</a></li>
+      <li><a href="#review">Review your thinking</a></li>
+      <li><a href="#local">Work offline</a></li>
+    </ul></nav>
+    <article aria-label="Crypto research help">
+      <section id="start">
+        <h2>Get started</h2>
+        <p>Value investing starts with understanding what you’re paying for. With a crypto asset, look at what the network or app does and what owning the token gives you. A token might be used to pay fees, vote on changes, or redeem an asset under specific terms. Check what applies in your case.</p>
+        <p>In <strong>Settings &amp; data</strong>, select <strong>Open fictional example</strong> to explore two made-up assets. Practice edits disappear when you leave the example or reload. Use <strong>Watchlist</strong> to add your own asset. On a phone, Watchlist, Compare, and Settings are in the bottom menu.</p>
+      </section>
+      <section id="rights">
+        <h2>Follow the fees</h2>
+        <p>If people pay to use a network, ask who receives those fees. Some may go to the people who run it. Some may go to holders who meet certain rules. Some may be used to remove tokens from circulation, which is called <strong>burning</strong>.</p>
+        <p>For example, Ethereum removes the base fee from circulation and sends the optional tip to the validator who proposed the transaction. In <strong>Research</strong>, write down the rules you find for your asset and save where you found them under <strong>Source references</strong>. <a href="https://ethereum.org/developers/docs/gas/">Ethereum’s explanation of network fees</a>.</p>
+        <p>Enter the fees users paid and the share actually paid to eligible holders in separate fields. Leave a field blank if you don’t know the figure. Use zero when your source confirms zero. Keep rewards from newly created tokens separate from a share of user fees. <a href="https://ethereum.org/developers/docs/intro-to-ether/">Ethereum’s explanation of new issuance and fees</a>.</p>
+      </section>
+      <section id="supply">
+        <h2>Check the supply</h2>
+        <ul>
+          <li><strong>Circulating supply</strong> is the number of tokens counted as in circulation. Write down how your source defines it so you can compare months consistently.</li>
+          <li><strong>Issuance</strong> means new tokens were created. A <strong>token unlock</strong> releases tokens that were already allocated or locked. If the same tokens appear in both figures, count them only once when explaining a change in supply.</li>
+          <li><strong>Circulating market cap</strong> is price per token times the circulating supply you enter. At $2 per token and 10 million tokens in circulation, that comes to $20 million.</li>
+        </ul>
+        <p>Record future unlocks in <strong>Metrics → Token unlock schedule</strong>. Save the date, amount, and where you found it. When a figure changes, check for releases, new issuance, burning, or a change in how the source counts supply.</p>
+      </section>
+      <section id="metrics">
+        <h2>Enter monthly figures</h2>
+        <p>In <strong>Metrics</strong>, select <strong>Add month</strong>. Use the end of the month for price and circulating supply. Use the full month for transaction counts, active addresses, fees, issuance, and burning. An address is an identifier on the network. One person can use several addresses.</p>
+        <p>The <strong>Metrics</strong> tab charts the monthly figures you entered. Choose a metric to switch views, or open <strong>View chart data</strong> to read the exact values. A line break means a month is missing.</p>
+        <p>Use full amounts, such as <strong>1000000</strong> for a million tokens. In <strong>Compare</strong>, select two assets and a month. The dashboard keeps the currencies you entered. Check that the numbers use comparable currencies and counting methods.</p>
+        <details><summary>Fetch data with free APIs</summary>
+          <p>In <strong>Watchlist → Add asset</strong>, start typing an asset name or symbol. Pick a suggestion to fill in the name and symbol, or keep typing to enter an asset manually.</p>
+          <p>Choose <strong>Add &amp; fetch</strong> to add the asset and get available figures for the last completed month. If there’s no clear match, the asset still appears on your watchlist. Clear the fetch checkbox if you only want to add the asset.</p>
+          <p>To pick a month or check the sources before saving, choose <strong>Choose sources before adding</strong>. Use <strong>Preview data</strong>, select the figures you want, then choose <strong>Add with selected data</strong>.</p>
+          <p>To choose a different month or review other sources, open an asset in your workspace, choose <strong>Fetch data</strong> on <strong>Overview</strong> or <strong>Metrics</strong>, and pick a completed month. The app looks up the asset name and suggests matches. Use the search box to find other assets or protocols, and select <strong>Skip</strong> for figures you don’t need.</p>
+          <p>If a source is missing from the list, open <strong>Enter provider IDs manually</strong>. For Ethereum, the DefiLlama price ID is <code>coingecko:ethereum</code> and the Coin Metrics asset ID is <code>eth</code>. For fees, enter the slug from the protocol’s DefiLlama page. The fictional example uses practice data.</p>
+          <p>Select <strong>Preview data</strong>, check that each ID matches the asset or protocol you intended, and choose which figures to save. Existing figures start unchecked. The app uses US dollars for DefiLlama prices and fees. If a month uses a different currency, those fields stay unchanged.</p>
+          <p>DefiLlama prices use a quote near the end of the month in UTC. Fees and transactions use daily totals for the whole month. <strong>Average daily active addresses</strong> is the average of the daily counts across the month. The same address can appear on more than one day. Incomplete monthly data stays blank. <a href="https://api-docs.defillama.com/llms-free.txt">DefiLlama free endpoints</a>, <a href="https://docs.llama.fi/analysts/data-definitions">DefiLlama fee definitions</a>, and <a href="https://docs.coinmetrics.io/packages/coin-metrics-community-data">Coin Metrics Community coverage</a>.</p>
+          <p>Fetching needs an internet connection. After saving, the figures and their source details are available offline. Coin Metrics Community data is offered for non-commercial use. <a href="https://github.com/coinmetrics/docs-website/blob/master/api.md">Coin Metrics API terms overview</a>.</p>
+        </details>
+        <details><summary>CSV column names</summary>
+          <p>In <strong>Metrics</strong>, open <strong>Monthly records → Import CSV</strong>. Use a header row with <code>month</code> and at least one metric. Months use <code>YYYY-MM</code>, such as <code>2026-06</code>.</p>
+          <p>Available columns are <code>currency</code>, <code>price</code>, <code>circulating</code>, <code>transactions</code>, <code>addresses</code>, <code>avgAddresses</code>, <code>fees</code>, <code>holderFees</code>, <code>issued</code>, <code>burned</code>, and <code>note</code>. Enter numbers without commas or currency symbols. In the preview, choose how to handle months you’ve already entered.</p>
+        </details>
+      </section>
+      <section id="ico">
+        <h2>Research a token sale</h2>
+        <p>An initial coin offering, or ICO, is a sale of tokens, sometimes before they trade publicly. In <strong>Watchlist → Add asset</strong>, select <strong>Track an initial coin offering (ICO)</strong>. You can also switch this on under <strong>Asset settings → Edit asset</strong>. Enter offering details from sources you can check.</p>
+        <p>With ICO tracking on, browse open and upcoming sales or type a project name or ticker. Enable <strong>Search all sales</strong> to look up a past sale or one with unconfirmed dates. Choose a match to fill in the name, ticker, reported sale dates, and a source reference. Check the dates against the issuer’s announcement. Suggestions show the launchpad and network when known. The catalog covers MetaDAO, Fjord Foundry, PancakeSwap CAKE.PAD, and CoinList announcements. It can use a saved copy offline and shows when the selected listing was checked. If a project is missing, type its name and continue.</p>
+        <ol>
+          <li><strong>Sale terms and supply.</strong> Record the offer price and fundraising caps, compare early and public pricing, and check who receives tokens. Put the release dates in the shared token unlock schedule. Multiply the offer price by the number of tokens expected to circulate at launch to get the implied launch market cap. Use the maximum token count to get the implied fully diluted valuation.</li>
+          <li><strong>Product, team, and delivery.</strong> Verify what users can try today, what the team has shipped, and which claims have independent support. Save the project’s purpose, team, token rights, competitive edge, and risks in <strong>Research</strong>. Use those same notes when reviewing the offer.</li>
+          <li><strong>Community and promotion.</strong> Record when you checked activity, where reviews came from, and whether sponsorships or signup incentives could explain the attention. Put unresolved questions into research checkpoints.</li>
+        </ol>
+        <p>Use <strong>Compare</strong> to view offering terms side by side. Use the same <strong>Valuation</strong> scenarios to ask what could justify the offer price and what happens if adoption or supply differs from expectations. The original 2018 rubric used historical scores. This dashboard keeps the research questions and calculations as evidence for your own review. <a href="https://medium.com/@tokenmetrics/token-metrics-ico-rating-methodology-1e28926e1602">2018 ICO rubric</a> · <a href="https://modernconsensus.com/cryptocurrencies/alt-coins/losing-2-5-million-ian-balina/">Balina’s ICO walkthrough</a> · <a href="https://berkshirehathaway.com/letters/1992.html">Buffett on understandable businesses and price discipline</a>.</p>
+        <p>Record any participation requirements and check the source documents yourself. <a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-16">SEC investor bulletin on ICOs</a>.</p>
+        <p>To try the workflow, open the fictional example in <strong>Settings &amp; data</strong>, select <strong>Fern Ledger</strong> from the Watchlist, and open <strong>ICO</strong>.</p>
+      </section>
+      <section id="scenarios">
+        <h2>Try a scenario</h2>
+        <p>In <strong>Valuation</strong>, write what you think could happen and enter a low and high price to explore. Add a future circulating supply to see what market cap those prices would imply.</p>
+        <p>For instance, a range of $1 to $2 and an assumed supply of 12 million tokens gives a range of $12 million to $24 million. These are calculations from your inputs. Ask what would need to happen for the assumptions to make sense.</p>
+      </section>
+      <section id="review">
+        <h2>Review your thinking</h2>
+        <p>In <strong>Research</strong>, use <strong>Research checkpoints</strong> for things you can check later. For example, write down what you expect to see after a trial ends and what would make you rethink the idea. When reviewing, look at usage, token supply, fee rules, and who can change those rules.</p>
+        <p>Record what you decided to look into next in the <strong>Research decision journal</strong>. Select <strong>Open research brief</strong> to save a dated copy of your research or to print it. A saved brief keeps its original figures and notes for later comparison.</p>
+      </section>
+      <section id="local">
+        <h2>Work offline</h2>
+        <p>Keep this Help file alongside the dashboard HTML file. Both open from disk, and outside references need an internet connection. Use <strong>Fetch data</strong> when you’re online, or enter figures and import CSV files offline.</p>
+        <p>To remove one asset, open <strong>Watchlist → Manage assets</strong>, select <strong>Delete asset</strong> for that row, and check the name before confirming.</p>
+        <p>Use <strong>Settings &amp; data → Back up and restore → Export JSON</strong> to back up your crypto workspace. Open <strong>Restore JSON</strong> to preview a backup and choose how to handle matching assets. Crypto and company research use separate data files.</p>
+      </section>
+    </article>
+  </div>
+</main>
+<footer><a href="Crypto%20Research%20Dashboard.html">Back to dashboard</a></footer>
+</body>
+</html>

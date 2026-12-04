@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Value Investing Dashboard Help</title>
+<style>
+:root{--green:#063322;--text:#3f5046;--muted:#536458;--line:#dce4dd;--wash:#f3f7f1}
+*{box-sizing:border-box}
+body{margin:0;background:#fafbf9;color:var(--text);font:16px/1.55 "Helvetica Neue",Arial,sans-serif}
+a{color:var(--green);text-underline-offset:3px}
+a:focus-visible{outline:2px solid #18704b;outline-offset:4px}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main,footer{width:min(100% - 40px,1080px);margin:auto}
+header>div{min-height:60px;display:flex;align-items:center;gap:20px;justify-content:space-between}
+header a{font-weight:600}
+header span{font-size:14px;color:var(--muted)}
+main{padding:32px 0 16px}
+h1,h2,h3{color:var(--green);line-height:1.13;letter-spacing:-.035em;margin:0}
+h1{color:white;font-weight:300;font-size:clamp(36px,6vw,54px);max-width:710px}
+h2{font-size:clamp(25px,4vw,32px);font-weight:550;margin-bottom:12px}
+h3{font-size:19px;margin:18px 0 7px}
+p{margin:0 0 12px}
+.hero{background:var(--green);padding:36px 40px}
+.hero p{max-width:660px;color:#d7e8da;margin:14px 0 0}
+.hero .purpose{font-size:14px}
+.layout{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;margin-top:24px}
+.contents{align-self:start;position:sticky;top:20px;border:1px solid var(--line);background:white;padding:16px;font-size:14px}
+.contents strong{color:var(--green)}
+.contents ul{list-style:none;padding:0;margin:8px 0 0}
+.contents a{display:block;padding:4px 0;text-decoration:none}
+.contents a:hover{text-decoration:underline}
+article{min-width:0}
+section{background:white;border:1px solid var(--line);padding:24px;margin-bottom:16px;scroll-margin-top:20px}
+section>:last-child{margin-bottom:0}
+ul,ol{padding-left:23px;margin:8px 0 12px}
+li+li{margin-top:5px}
+.reading{font-size:14px;color:var(--muted)}
+.metrics{margin:12px 0;display:grid;gap:8px}
+.metrics>div{padding:10px 12px;background:var(--wash)}
+dt{font-weight:650;color:var(--green)}
+dd{margin:3px 0 0}
+table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:8px 6px;overflow-wrap:anywhere}
+th{background:var(--wash);font-size:14px;color:var(--green)}
+details{margin-top:14px;padding:12px;background:var(--wash)}
+summary{cursor:pointer;color:var(--green);font-weight:650}
+summary:focus-visible{outline:2px solid #18704b;outline-offset:4px}
+details p{margin:10px 0 0}
+footer{padding:14px 0 28px;border-top:1px solid var(--line);font-size:14px}
+@media(max-width:700px){.layout{grid-template-columns:1fr;gap:16px}.contents{position:static}.contents ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:2px 12px}.contents li{margin:0}}
+@media(max-width:430px){header>div,main,footer{width:calc(100% - 28px)}main{padding-top:20px}.hero,section{padding:18px}.hero p{margin-top:10px}th,td{padding-inline:4px}}
+@media print{header,footer,.contents{display:none}main{width:100%;padding:0}.layout{display:block}.hero{background:white;padding:0 0 16px}.hero h1,.hero p{color:var(--green)}section{padding:12px}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<header><div><a id="dashboard-link" href="Value%20Investing%20Dashboard.html">← Back to dashboard</a><span>Help</span></div></header>
+<main>
+  <div class="hero">
+    <h1>Value investing guide</h1>
+    <p>Learn how a business makes money, look at its track record, and ask what a share might be worth. Use the dashboard to keep your notes and check your thinking over time.</p>
+    <p class="purpose">This guide is for learning. It does not tell you what to buy, sell, or hold.</p>
+  </div>
+  <div class="layout">
+    <nav class="contents" aria-label="On this page">
+      <strong>On this page</strong>
+      <ul>
+        <li><a href="#philosophy">What is value investing?</a></li>
+        <li><a href="#business">Get to know the business</a></li>
+        <li><a href="#history">Read the numbers</a></li>
+        <li><a href="#valuation">Compare price and value</a></li>
+        <li><a href="#review">Check what changed</a></li>
+        <li><a href="#annual-review">Review a new annual report</a></li>
+        <li><a href="#local">Save and back up your work</a></li>
+      </ul>
+    </nav>
+    <article aria-label="Value investing and dashboard help">
+      <section id="philosophy">
+        <h2>What is value investing?</h2>
+        <p>Buying a share means owning a small piece of a business. Value investing asks two questions. How much might that piece of the business be worth? What does it cost today?</p>
+        <p><strong>Intrinsic value</strong> is your estimate of what the business is worth based on the cash it could generate over time. <strong>Market price</strong> is what a share costs at a given moment. Two people can use the same company reports and come up with different estimates because they expect different things to happen.</p>
+        <p>A <strong>margin of safety</strong> is the room between the price and a higher estimate of value. If you estimate a share is worth $100 and it costs $90, there’s a $10 cushion. If weaker sales would bring your estimate down to $75, that cushion disappears. A good question to write down is “What would make my estimate too high?”</p>
+        <p class="reading">Further reading from Berkshire Hathaway. <a href="https://www.berkshirehathaway.com/ownman.pdf#page=5">Owner’s Manual on intrinsic value</a> and <a href="https://www.berkshirehathaway.com/letters/1992.html">1992 shareholder letter on margin of safety</a>.</p>
+      </section>
+      <section id="business">
+        <h2>Get to know the business</h2>
+        <ol>
+          <li>Add a company to your <strong>Watchlist</strong>. In <strong>Research</strong>, write down what it sells, who buys it, and what it spends the most money on.</li>
+          <li>Write one or two sentences about why the business might do well over time. This is your <strong>investment thesis</strong>. For example, “Customers keep coming back because switching to a different supplier takes time and money.” Then ask what might prove that idea wrong.</li>
+          <li>Use <strong>Evidence</strong> to save where you found a number or learned something about the business. A report name, a page or section, or a short quote can help you find it again later.</li>
+        </ol>
+        <p>For a U.S. public company, a good place to start is its annual report, called a <strong>Form 10-K</strong>. Look for what the company sells, the risks it lists, and the notes that explain its financial numbers. <a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/how-read">SEC guide to reading a company’s reports</a>.</p>
+      </section>
+      <section id="history">
+        <h2>Read the numbers</h2>
+        <p>Open <strong>Financial history</strong> and enter figures from a few reporting years. You can also import a CSV, a plain-text file of table data. Check the preview to make sure each column goes into the right field. Leave unknown figures blank.</p>
+        <p>Check the units in each report. If it says “in millions,” a figure of 20 means 20 million. The company may report dollars and the number of shares in different units, so the dashboard lets you set them separately. In <strong>Compare</strong>, check that you’re looking at comparable years, currencies, and units.</p>
+        <dl class="metrics">
+          <div><dt>Net profit margin</dt><dd>How much of each dollar of sales the company kept as profit. A 10% margin means 10 cents of profit for every dollar of sales. If it jumps one year, check whether the business improved or something happened just once.</dd></div>
+          <div><dt>Return on equity (ROE)</dt><dd>Profit compared with what the books say belongs to shareholders after the company’s obligations are subtracted. If this number rises, check whether profit went up or the amount belonging to shareholders went down.</dd></div>
+          <div><dt>Debt-to-equity</dt><dd>In this dashboard, this compares everything the company owes with what the books say belongs to shareholders. Some websites count only borrowed money here. Check which bills or loans are due soon and which carry interest.</dd></div>
+          <div><dt>Free cash flow</dt><dd>Cash from running the business after spending on things such as equipment and buildings. Enter that spending as a positive number so the dashboard can subtract it.</dd></div>
+          <div><dt>Per-share figures</dt><dd>These show how much profit or cash flow goes with one share. The <strong>diluted share count</strong> includes shares that could be added, for example through employee stock options. If total profit rises while profit per share stays flat, check whether the share count grew too.</dd></div>
+        </dl>
+        <p>Use <strong>Financial trends</strong> to look for patterns across years. When a number stands out, check the notes in the company report for an explanation.</p>
+      </section>
+      <section id="valuation">
+        <h2>Compare price and value</h2>
+        <p>In <strong>Valuation</strong>, enter what you think one share is worth and what one share costs. Use the same currency for both. Record the date of the price in your notes. The dashboard uses the price you type.</p>
+        <h3>Fictional example</h3>
+        <p>Imagine a share costs $90. Your estimate changes depending on how much customers might buy.</p>
+        <table aria-label="Fictional estimates for a share priced at 90 dollars">
+          <thead><tr><th scope="col">What might happen</th><th scope="col">Estimated value</th><th scope="col">Compared with $90</th></tr></thead>
+          <tbody><tr><td>Customers buy less</td><td>$75</td><td>16.7% below</td></tr><tr><td>Sales stay steady</td><td>$100</td><td>11.1% above</td></tr><tr><td>Customers buy more</td><td>$125</td><td>38.9% above</td></tr></tbody>
+        </table>
+        <p>In the steady case, the estimate is $10 higher than the $90 price. The dashboard divides that $10 by $90 to show 11.1%. The weaker case puts your estimate below the price. That gives you something specific to look into. What makes steady sales more likely than weaker sales?</p>
+        <details>
+          <summary>Optional ways to check your estimate</summary>
+          <p>Use <strong>Valuation cross-check</strong> to try another method. A multiple is a number you multiply by a profit or cash figure. If profit is $2 per share, multiplying it by 8 gives $16 per share. Multiplying it by 12 gives $24. Pick your own low and high multiples and write down why you chose them. A saved cash-flow model in the same currency appears alongside the range for comparison.</p>
+          <p>The <strong>discounted cash flow</strong> model estimates what future cash is worth today. The <strong>discount rate</strong> tells the model how much less to count cash expected in the future. <strong>Terminal growth</strong> is how fast you expect cash flow to grow after the years you’ve estimated one by one.</p>
+          <p>Enter cash amounts and share counts on the same scale, such as dollars in millions and shares in millions. The model subtracts <strong>net debt</strong>, or borrowed money minus cash, before calculating a value per share. Check what your starting cash figure includes before copying it from a company report.</p>
+          <p>The <strong>sensitivity grid</strong> shows how the estimate changes when you vary the discount rate and terminal growth. If small changes produce very different answers, write down which inputs need more research.</p>
+        </details>
+      </section>
+      <section id="review">
+        <h2>Check what changed</h2>
+        <ol>
+          <li>Set a <strong>Thesis checkpoint</strong>. If your idea depends on customers coming back, you might check how many renew their contracts when the next report comes out. Write down what result would make you rethink the idea.</li>
+          <li>When you check, mark the result <strong>Met</strong>, <strong>Missed</strong>, or <strong>Unresolved</strong> and write down why. Save a dated <strong>Brief</strong> to keep a copy of what you knew and expected at the time.</li>
+          <li>When weighing a decision, ask what you know, what you’re guessing, and what new information would change your mind. Questions about the rest of your money matter too, such as when you might need it and how much you already have tied up in similar businesses. <a href="https://www.investor.gov/introduction-investing/investing-basics/save-and-invest/diversify-your-investments">SEC guide to spreading investment risk</a>.</li>
+        </ol>
+      </section>
+      <section id="annual-review">
+        <h2>Review a new annual report</h2>
+        <p>Want to see how this looks? In <strong>Settings &amp; data</strong>, choose <strong>Open fictional example</strong> to try it with a made-up company. You can change the practice figures without changing your own records.</p>
+        <p>Open <strong>Review</strong> after entering the new year’s figures. Start with the four numbers at the top. If you’ve saved a dated brief, open <strong>Compare with the saved brief</strong> to see what you expected last time.</p>
+        <details>
+          <summary>What’s in the expandable sections?</summary>
+          <ul>
+            <li><strong>Data checks</strong> flag gaps, changes in currency or units, and big jumps. A flag is a reason to check the company report. You can also label figures as reported by the company, revised after they were first reported, or estimated.</li>
+            <li><strong>Capital allocation</strong> is how the company uses its money. Record what went to paying back loans, paying shareholders, buying back shares, or buying other businesses. Check whether the share count changed as well.</li>
+            <li><strong>Debt due by year</strong> shows what the company has to pay back in each year based on the amounts you enter. Compare the schedule with the cash and operating cash flow shown for the latest year in the same currency.</li>
+            <li><strong>Research decision journal</strong> records what you decided and why. For example, you might wait for another report before doing more work. You can link a saved brief to remember what you knew at the time.</li>
+          </ul>
+        </details>
+      </section>
+      <section id="local">
+        <h2>Save and back up your work</h2>
+        <ul>
+          <li>Keep this Help file and the dashboard file in the same folder. Both open offline. Links to outside reading need an internet connection.</li>
+          <li>To save a backup, go to <strong>Settings &amp; data</strong> and choose <strong>Export JSON</strong>. To bring a backup into the dashboard, choose <strong>Restore JSON</strong> and check the preview before saving.</li>
+          <li>To print or share a readable copy of one company’s research, open <strong>Brief</strong> and choose <strong>Print or save PDF</strong>.</li>
+        </ul>
+      </section>
+    </article>
+  </div>
+</main>
+<footer><a href="Value%20Investing%20Dashboard.html">Back to dashboard</a></footer>
+</body>
+</html>
