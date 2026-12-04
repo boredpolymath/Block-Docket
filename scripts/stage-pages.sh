@@ -8,5 +8,5 @@ project=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 mkdir -p -- "$(dirname -- "$destination")"
 mkdir -- "$destination"
 cp -- "$project/outputs/Crypto Research Dashboard.html" "$destination/index.html"
-cp -- "$project/outputs/block-docket.webmanifest" "$project/LICENSE" "$project/THIRD_PARTY_NOTICES.md" "$destination/"
+cp -- "$project/outputs/block-docket-worker.js" "$project/outputs/block-docket.webmanifest" "$project/LICENSE" "$project/THIRD_PARTY_NOTICES.md" "$destination/"
 cp -R -- "$project/outputs/block-docket-icons" "$destination/"

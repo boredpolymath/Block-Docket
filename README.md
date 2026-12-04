@@ -4,11 +4,17 @@ Block Docket is a browser-based research notebook for crypto assets and public t
 
 ## Open Block Docket
 
-1. Download or clone this repository and open [the dashboard](outputs/Crypto%20Research%20Dashboard.html) in your browser. Keep the files together so the dashboard can load its icons and local sale catalog.
+1. Open [Block Docket on GitHub Pages](https://boredpolymath.github.io/Block-Docket/), or download this repository and open [the dashboard from disk](outputs/Crypto%20Research%20Dashboard.html). Keep the files together when running from disk.
 2. Go to **Settings & data → Open fictional example** to try a sample watchlist and research workflow.
 3. Return to your workspace and use **Add asset** or **Find or add a sale** to start your own watchlist.
 
 The dashboard runs from disk without an account or a local server. On macOS, [the launcher](Open%20Crypto%20Research.command) also refreshes public sale suggestions using Python 3.9 or later. The [catalog setup guide](ICO%20catalog%20setup.md) covers manual refresh and GitHub Pages.
+
+## Install from your browser
+
+Open the hosted app in Chrome or Edge and use the browser’s install option. In Safari on iPhone or iPad, use **Share → Add to Home Screen**. On supported Macs, Safari offers **File → Add to Dock**.
+
+After the app prepares its offline copy, you can reopen the dashboard and access research stored in that browser profile without a connection. Fetching new market data or sale listings requires internet access.
 
 ## What you can do
 
