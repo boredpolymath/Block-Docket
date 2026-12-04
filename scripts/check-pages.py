@@ -66,6 +66,7 @@ def check(site, *, require_catalog):
     manifest = json.loads(asset("block-docket.webmanifest").read_text(encoding="utf-8"))
     demand(manifest["start_url"] == manifest["scope"] == "./" and manifest["display"] == "standalone",
            "Manifest must launch as a standalone app within the project path")
+    demand(manifest["id"] == "/Block-Docket/", "Manifest ID must identify the Block Docket project")
     demand(manifest["name"] == "Block Docket", "Incorrect manifest name")
     demand({icon["sizes"] for icon in manifest["icons"]} == {"192x192", "512x512"}, "Missing app icon sizes")
     for icon in manifest["icons"]:

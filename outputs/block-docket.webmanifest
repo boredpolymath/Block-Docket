@@ -2,7 +2,7 @@
   "name": "Block Docket",
   "short_name": "Block Docket",
   "description": "Crypto asset and token sale research",
-  "id": "./",
+  "id": "/Block-Docket/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
