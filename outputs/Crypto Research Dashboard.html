@@ -185,6 +185,7 @@ ul{padding-left:20px}
 .compare-legend li{font-size:14px;display:flex;align-items:center;gap:6px;color:var(--text)}
 .compare-legend-line{width:19px;flex:none;border-top:3px var(--line-style) var(--series-color)}
 .compare-table-month{margin-bottom:12px}
+.compare-table-scroll{overflow-x:auto}
 @media(max-width:660px){.compare-line-canvas{height:205px}}
 dialog{width:min(590px,calc(100% - 24px));max-height:calc(100% - 28px);border:1px solid var(--line);padding:19px;background:white;color:var(--ink);border-radius:15px;box-shadow:0 12px 44px var(--dialog-shadow)}
 dialog::backdrop{background:var(--backdrop)}
@@ -1446,9 +1447,8 @@ function paintCompare() {
   paintComparison();
 }
 const monthlyComparisonMetrics = [
-  ["marketCap","Circulating market cap","currency",true],["price","Price per token","currency"],
-  ["circulating","Circulating tokens","",true],["fees","Total fees","currency"],
-  ["holderFees","Fees paid to eligible holders","currency"]
+  ["marketCap","Circulating market cap","currency",true],
+  ...measures.map(([key,label]) => [key,label,currencyKeys.includes(key) ? "currency" : "",key === "circulating"])
 ];
 const comparisonNumber = new Intl.NumberFormat(undefined,{notation:"compact",maximumFractionDigits:2});
 const comparisonLineStyles = [
@@ -1563,8 +1563,10 @@ function paintComparison() {
   const offerings = selected.filter(tracksIco);
   const months = [...new Set(selected.flatMap(asset => asset.periods.map(row => row.month)))].sort().reverse();
   if (!months.length) {
-    result.innerHTML = offerings.length > 1 ? '<section class="panel pad"><h2>ICO terms comparison</h2>' +
-      renderIcoComparison(offerings) + '</section>' : "<p>Add a monthly record or select two ICOs to compare figures.</p>";
+    result.innerHTML = '<p>No monthly figures are saved for the selected assets.</p>' +
+      (selected.some(showsMarketMetrics) ? '<p class="hint">Open Metrics from the Watchlist to add or fetch a month.</p>' : '') +
+      (offerings.length > 1 ? '<section class="panel pad section"><h2>ICO terms comparison</h2>' +
+        renderIcoComparison(offerings) + '</section>' : '');
     return;
   }
   if (!months.includes(yearMonth)) {
@@ -1575,24 +1577,27 @@ function paintComparison() {
     return {asset,currency:record?.currency,estimated:record?.origins?.circulating?.provider === "Coin Metrics Community",
       values:record ? {...record,marketCap:marketCap(record)} : {}};
   });
-  const metric = monthlyComparisonMetrics.find(([key]) => key === comparisonMetric) ??
-    monthlyComparisonMetrics.find(([key]) => selected.some(asset => asset.periods.some(row => finite(recordedComparisonValue(row,key))))) ??
-    monthlyComparisonMetrics[0];
+  const coverage = new Map(monthlyComparisonMetrics.map(([key]) => [key,
+    selected.filter(asset => asset.periods.some(row => finite(recordedComparisonValue(row,key)))).length
+  ]));
+  const availableMetrics = monthlyComparisonMetrics.filter(([key]) => coverage.get(key) > 0);
+  const metric = availableMetrics.find(([key]) => key === comparisonMetric) ??
+    availableMetrics.reduce((best,next) => coverage.get(next[0]) > coverage.get(best[0]) ? next : best);
   const {charts,missing} = comparisonTrends(selected,metric);
   const table = '<table class="responsive" aria-label="Monthly asset comparison">' +
-    '<thead><tr><th scope="col">Asset</th>' + monthlyComparisonMetrics.map(([,label]) =>
+    '<thead><tr><th scope="col">Asset</th>' + availableMetrics.map(([,label]) =>
       '<th scope="col">' + esc(label) + '</th>').join("") + '</tr></thead><tbody>' +
     rows.map(row => '<tr><td>' + linkBtn("open-asset",row.asset.name,row.asset.id) + '</td>' +
-      monthlyComparisonMetrics.map(metric => '<td data-label="' + esc(metric[1]) + '">' +
+      availableMetrics.map(metric => '<td data-label="' + esc(metric[1]) + '">' +
         comparisonValue(row,metric) + '</td>').join("") + '</tr>').join("") + '</tbody></table>';
   const monthPicker = '<div class="compare-table-month"><label class="select-label">Month <select id="compare-month">' +
     months.map(month => '<option value="' + month + '"' + (month === yearMonth ? " selected" : "") + '>' +
       monthLabel(month) + '</option>').join("") + '</select></label></div>';
   result.innerHTML = `<div class="heading"><h2>Monthly comparison</h2>
-    <label class="select-label">Metric <select id="compare-metric">${monthlyComparisonMetrics.map(([key,label]) =>
+    <label class="select-label">Metric <select id="compare-metric">${availableMetrics.map(([key,label]) =>
       '<option value="' + key + '"' + (key === metric[0] ? " selected" : "") + '>' + esc(label) + '</option>').join("")}</select></label></div>
     ${renderComparisonTrends(charts,missing,metric[1])}
-    ${detail("compare-month-data","View monthly data table",monthPicker + table)}
+    ${detail("compare-month-data","View monthly data table",monthPicker + '<div class="compare-table-scroll">' + table + '</div>')}
     ${offerings.length > 1 ? '<div class="section">' + detail("compare-ico","ICO terms comparison",renderIcoComparison(offerings)) + '</div>' : ""}`;
   const plots = Array.from(result.querySelectorAll(".compare-line-canvas")).map((canvas,index) => ({
     canvas,series:charts[index].series,first:months.at(-1),last:months[0],maxTicks:5
@@ -3232,6 +3237,13 @@ function autoAssetStillMatches(job) {
 function refreshAutoView(id) {
   if (editor.open) return;
   if (view === "watchlist") paintAssetRows();
+  if (view === "compare" && selection.has(id)) {
+    const focused = document.activeElement;
+    paintComparison();
+    if (focused.id === "compare-month" || focused.id === "compare-metric") {
+      document.getElementById(focused.id)?.focus({preventScroll:true});
+    }
+  }
   if (metricsDialog.open && metricsState.id === id) paintMetricsDialog();
 }
 function setAutoMessage(job,message,saved = false) {
