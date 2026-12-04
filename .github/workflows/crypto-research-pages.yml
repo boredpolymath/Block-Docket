@@ -1,6 +1,9 @@
-name: Crypto Research Pages
+name: Block Docket Pages
 
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     - cron: '43 */6 * * *'
@@ -13,8 +16,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash scripts/stage-pages.sh site
+      - run: python3 scripts/check-pages.py site
+
   build:
-    if: ${{ vars.CRYPTO_RESEARCH_PAGES == 'enabled' && github.ref_name == github.event.repository.default_branch }}
+    if: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && vars.CRYPTO_RESEARCH_PAGES == 'enabled' && github.ref_name == github.event.repository.default_branch }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -25,11 +39,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Stage the standalone dashboard
-        run: |
-          mkdir -p site
-          cp 'outputs/Crypto Research Dashboard.html' site/index.html
-          cp -R outputs/block-docket-icons site/
-          cp outputs/block-docket.webmanifest THIRD_PARTY_NOTICES.md site/
+        run: bash scripts/stage-pages.sh site
       - uses: actions/configure-pages@v5
         id: pages
       - name: Refresh the public launchpad catalog
@@ -46,6 +56,7 @@ jobs:
             args+=(--permit-public-source "$provider")
           done
           python3 scripts/refresh-ico-catalog.py site/ico-catalog.json "${args[@]}"
+      - run: python3 scripts/check-pages.py site --require-catalog
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

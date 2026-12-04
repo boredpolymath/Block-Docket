@@ -27,7 +27,16 @@ An unavailable source keeps its prior listings and check dates. If all sources f
 
 ## GitHub Pages release
 
-In the repository settings, choose **GitHub Actions** as the Pages source. When ready to publish, set the Actions variable `CRYPTO_RESEARCH_PAGES` to `enabled` and run **Crypto Research Pages** from the default branch. The workflow refreshes the shared catalog every six hours and deploys the standalone dashboard, public catalog, and third-party notices. No repository secrets or user credentials are needed.
+Pull requests and pushes to `main` validate the public package without deploying. To run the same checks locally, use a fresh output path and run:
+
+```sh
+bash scripts/stage-pages.sh work/pages-preview
+python3 scripts/check-pages.py work/pages-preview
+```
+
+Open `work/pages-preview/index.html` directly to inspect the staged dashboard. For release approval, review the data sources, confirm the latest validation passed, and keep `CRYPTO_RESEARCH_PAGES` unset until you intend to publish.
+
+In the repository settings, choose **GitHub Actions** as the Pages source. When ready to publish, set the Actions variable `CRYPTO_RESEARCH_PAGES` to `enabled` and run **Block Docket Pages** from the default branch. The workflow refreshes the shared catalog every six hours and deploys the standalone dashboard, public catalog, app icons, and license notices. No repository secrets or user credentials are needed.
 
 The shared catalog starts with MetaDAO’s on-chain records. After obtaining permission to use and republish another provider’s listings, add its identifier to the space-separated Actions variable `ICO_PUBLIC_SOURCES`. Available identifiers are `fjord`, `cakepad`, and `coinlist`. The next deployment applies the setting to fresh listings and earlier cached listings. See [Third-party notices](THIRD_PARTY_NOTICES.md) for the official terms.
 
