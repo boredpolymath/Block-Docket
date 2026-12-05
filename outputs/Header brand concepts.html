@@ -22,12 +22,12 @@ h2{margin-top:26px}header,.sizes{display:flex;align-items:center;background:whit
 <label><svg width="96" height="96" aria-hidden="true"><use href="#slot"/></svg><strong>Block Token</strong><input type="radio" name="logo" value="slot" checked><span>An eight-sided token with a square cutout. Copper facets pick out opposite edges.</span></label>
 </div></fieldset>
 <h2>Header preview</h2><header><div class="brand"><svg width="32" height="32" aria-hidden="true"><use data-preview href="#slot"/></svg><span>Block <b>Docket</b></span></div><div class="nav" aria-hidden="true"><strong>Watchlist</strong><span>Research</span><span>Compare</span><span>Settings &amp; data</span><span>Help</span></div></header>
-<h2>Icon sizes</h2><div class="sizes" id="sizes"></div></main>
+<h2>Icon sizes</h2><div class="sizes" id="sizes">
+  <div><svg aria-hidden="true" width="16" height="16"><use data-preview href="#slot"/></svg><small>16 px</small></div>
+  <div><svg aria-hidden="true" width="32" height="32"><use data-preview href="#slot"/></svg><small>32 px</small></div>
+  <div><svg aria-hidden="true" width="64" height="64"><use data-preview href="#slot"/></svg><small>64 px</small></div>
+</div></main>
 <script>
-const sizes = document.getElementById("sizes");
-for (const size of [16,32,64]) {
-  sizes.insertAdjacentHTML("beforeend", '<div><svg aria-hidden="true" width="'+size+'" height="'+size+'"><use data-preview href="#slot"/></svg><small>'+size+' px</small></div>');
-}
 function preview() {
   const choice = document.querySelector('input[name="logo"]:checked');
   document.querySelectorAll("[data-preview]").forEach(mark => mark.setAttribute("href","#"+choice.value));
