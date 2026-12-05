@@ -29,8 +29,9 @@ h2{margin-top:26px}header,.sizes{display:flex;align-items:center;background:whit
 </div></main>
 <script>
 function preview() {
-  const choice = document.querySelector('input[name="logo"]:checked');
-  document.querySelectorAll("[data-preview]").forEach(mark => mark.setAttribute("href","#"+choice.value));
+  const selected = document.querySelector('input[name="logo"]:checked')?.value;
+  const fragment = selected === "die" ? "#die" : selected === "stack" ? "#stack" : "#slot";
+  document.querySelectorAll("[data-preview]").forEach(mark => mark.setAttribute("href", fragment));
 }
 document.querySelector("fieldset").addEventListener("change",preview);
 preview();
