@@ -46,7 +46,7 @@ def check(site, *, require_catalog):
 
     files = {item.relative_to(site).as_posix() for item in site.rglob("*") if item.is_file()}
     expected = {"index.html", "LICENSE", "THIRD_PARTY_NOTICES.md", "block-docket.webmanifest",
-                "ico-catalog.json", "block-docket-worker.js", "block-docket-icons/block-token.svg"}
+                "ico-catalog.json", "analytics.js", "analytics.css", "block-docket-worker.js", "block-docket-icons/block-token.svg"}
     expected.update(f"block-docket-icons/block-token-{size}.png" for size in (32, 180, 192, 512))
     demand(files <= expected, f"Unexpected public files: {sorted(files - expected)}")
     mandatory = expected if require_catalog else expected - {"ico-catalog.json"}
@@ -62,7 +62,8 @@ def check(site, *, require_catalog):
         if not href.startswith("data:"):
             asset(href)
     subprocess.run(["node", "--check", "-"], input="\n".join(page.scripts), text=True, check=True)
-    subprocess.run(["node", "--check", str(asset("block-docket-worker.js"))], check=True)
+    for script in ("block-docket-worker.js", "analytics.js"):
+        subprocess.run(["node", "--check", str(asset(script))], check=True)
     manifest = json.loads(asset("block-docket.webmanifest").read_text(encoding="utf-8"))
     demand(manifest["start_url"] == manifest["scope"] == "./" and manifest["display"] == "standalone",
            "Manifest must launch as a standalone app within the project path")

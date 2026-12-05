@@ -1,0 +1,29 @@
+.bp-analytics {
+  position: fixed;
+  z-index: 20;
+  inset-inline-end: max(.75rem, env(safe-area-inset-right));
+  inset-block-end: calc(5rem + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+  border: 1px solid #9aa6b2;
+  border-radius: .7rem;
+  background: #fff;
+  color: #172430;
+  box-shadow: 0 .25rem 1rem #0f182022;
+  font: .875rem/1.45 system-ui, sans-serif;
+}
+.bp-analytics > summary { cursor: pointer; padding: .6rem .85rem; }
+.bp-analytics > div { width: 18rem; max-width: 100%; padding: 0 .85rem .75rem; box-sizing: border-box; }
+.bp-analytics p { margin: .4rem 0; color: inherit; }
+.bp-analytics button {
+  min-height: 2.75rem;
+  padding: .45rem .75rem;
+  border: 1px solid #1d4158;
+  border-radius: .4rem;
+  background: #1d4158;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.bp-analytics button:disabled { opacity: .65; cursor: default; }
+.bp-analytics :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }

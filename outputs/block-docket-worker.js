@@ -2,10 +2,10 @@
 
 const scope = self.registration.scope;
 const cachePrefix = "block-docket-shell:" + scope + ":";
-const shellCache = cachePrefix + "1";
+const shellCache = cachePrefix + "2";
 const home = new URL("./", scope).href;
 const shell = [
-  "./",
+  "./", "./analytics.js", "./analytics.css",
   "block-docket.webmanifest",
   "block-docket-icons/block-token-32.png",
   "block-docket-icons/block-token-180.png",
