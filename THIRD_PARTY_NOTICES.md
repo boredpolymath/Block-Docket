@@ -4,7 +4,7 @@ For Crypto Research Dashboard, reviewed December 3, 2026.
 
 ## Software
 
-The standalone dashboard uses browser-native HTML, CSS, and JavaScript. Its published page bundles no third-party libraries, fonts, images, or analytics scripts. The catalog updater uses the Python standard library. The macOS launcher uses the system shell. Python and Zsh are runtime prerequisites and are supplied separately. [Python source and license](https://docs.python.org/3/license.html) · [Zsh source and license](https://github.com/zsh-users/zsh/blob/master/LICENCE)
+The standalone dashboard uses browser-native HTML, CSS, and JavaScript. Its published page bundles no third-party libraries, fonts, or images. If you turn on usage analytics, a separate page loads Google Tag Manager to count app opens. The catalog updater uses the Python standard library. The macOS launcher uses the system shell. Python and Zsh are runtime prerequisites and are supplied separately. [Python source and license](https://docs.python.org/3/license.html) · [Zsh source and license](https://github.com/zsh-users/zsh/blob/master/LICENCE)
 
 The GitHub Pages workflow runs the following actions on GitHub’s runners. Their code and dependencies stay on the build runner.
 
