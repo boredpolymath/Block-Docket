@@ -2056,6 +2056,12 @@ function readBackup(contents) {
   }
   return result.assets;
 }
+const csvImportSizeLimit = 5 * 1024 * 1024;
+const backupImportSizeLimit = 20 * 1024 * 1024;
+const csvImportColumnLimit = 256;
+const csvImportRecordLimit = 10000;
+const importPreviewLimit = 50;
+
 function parseCSV(text) {
   text = text.replace(/^\uFEFF/, "");
   const rows = [];
@@ -2063,13 +2069,17 @@ function parseCSV(text) {
   let value = "";
   let state = "start";
   function commitField() {
+    if (row.length >= csvImportColumnLimit) throw new Error("The CSV can have up to 256 columns.");
     row.push(value.trim());
     value = "";
     state = "start";
   }
   function commitRow() {
     commitField();
-    if (row.some(Boolean)) rows.push(row);
+    if (row.some(Boolean)) {
+      if (rows.length > csvImportRecordLimit) throw new Error("The CSV can have up to 10,000 data rows.");
+      rows.push(row);
+    }
     row = [];
   }
   for (let index = 0; index < text.length; index++) {
@@ -2133,8 +2143,8 @@ function openImport(kind,asset) {
   openForm({
     title: csv ? "Import monthly CSV" : "Restore crypto backup",
     blurb: csv
-      ? "Use a month column in YYYY-MM format and metric headers such as price, circulating, transactions, fees, or holderFees. See Help for the full list."
-      : "Choose a JSON backup exported from this crypto dashboard. Matching assets are identified by their saved IDs.",
+      ? "Use a month column in YYYY-MM format and metric headers such as price, circulating, transactions, fees, or holderFees. Choose a CSV up to 5 MiB. See Help for the full list."
+      : "Choose a JSON backup up to 20 MiB exported from this crypto dashboard. Matching assets are identified by their saved IDs.",
     extra: `<div class="field"><label for="import-file">${csv ? "CSV file" : "JSON file"}</label>
       <input id="import-file" type="file" accept="${csv ? ".csv,text/csv" : ".json,application/json"}"></div>
       <div id="import-plan"></div>`,
@@ -2163,9 +2173,12 @@ async function chooseFile(file) {
   document.getElementById("form-error").textContent = "";
   if (!file) return;
   try {
+    const csv = current.kind === "csv";
+    if (file.size > (csv ? csvImportSizeLimit : backupImportSizeLimit)) {
+      throw new Error(csv ? "Choose a CSV file up to 5 MiB." : "Choose a JSON backup up to 20 MiB.");
+    }
     const raw = await file.text();
     if (fileForm !== current || current.token !== token || !editor.open) return;
-    const csv = current.kind === "csv";
     current.rows = csv ? csvRows(raw) : readBackup(raw);
     target.innerHTML = `<div class="field"><label for="import-strategy">${csv ? "If a month already exists" : "If an asset ID already exists"}</label>
       <select id="import-strategy"><option value="keep">Keep existing</option>
@@ -2196,10 +2209,16 @@ function planImport() {
   submitButton.disabled = true;
   current.next = null;
   const preview = document.getElementById("import-preview");
+  const previewRows = current.rows.slice(0, importPreviewLimit);
+  const hiddenRows = current.rows.length - previewRows.length;
   preview.innerHTML = '<p class="hint">' + additions.length + " to add · " + matches.length +
     (replace ? (csv ? " to update" : " to replace") : " to keep") + '</p><ul class="import-preview">' +
-    current.rows.map(item => '<li>' + esc(csv ? item.month : item.name) + ' · ' +
-      (existingLookup.has(item[key]) ? (replace ? (csv ? "Update" : "Replace") : "Keep existing") : "Add") + '</li>').join("") + '</ul>';
+    previewRows.map(item => {
+      const label = csv ? item.month : item.name;
+      return '<li>' + esc(label.length > 120 ? label.slice(0, 120) + '…' : label) + ' · ' +
+        (existingLookup.has(item[key]) ? (replace ? (csv ? "Update" : "Replace") : "Keep existing") : "Add") + '</li>';
+    }).join("") + '</ul>' +
+    (hiddenRows ? '<p class="hint">' + hiddenRows + ' additional ' + (csv ? 'month(s)' : 'asset(s)') + ' included in the counts above.</p>' : '');
   try {
     const toWrite = (row,prior) => {
       if (!csv) return row;
